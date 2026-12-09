@@ -1,4 +1,10 @@
 package net.typho.rendering_util
 
-class RenderContext {
+interface RenderContext : AutoCloseable {
+    companion object {
+        @JvmField
+        val current = ThreadLocal<RenderContext>()
+    }
+
+    fun bind()
 }
