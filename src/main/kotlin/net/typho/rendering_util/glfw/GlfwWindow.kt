@@ -1,6 +1,6 @@
 package net.typho.rendering_util.glfw
 
-import net.typho.rendering_util.RenderContext
+import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlRenderContext
 import net.typho.rendering_util.opengl.GlRenderContextImpl

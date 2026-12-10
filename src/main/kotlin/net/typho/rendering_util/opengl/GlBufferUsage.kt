@@ -3,7 +3,7 @@ package net.typho.rendering_util.opengl
 import org.lwjgl.opengl.GL15.*
 
 enum class GlBufferUsage(
-    override val id: Int
+    override val glId: Int
 ) : GlConst {
     STREAM_DRAW(GL_STREAM_DRAW),
     STREAM_READ(GL_STREAM_READ),

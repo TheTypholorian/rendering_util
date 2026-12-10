@@ -4,11 +4,11 @@ import net.typho.rendering_util.api.GpuBuffer
 import org.lwjgl.opengl.GL15.glDeleteBuffers
 
 open class GlBuffer(
-    id: Int,
+    glId0: Int,
     override val length: Int,
     isExternal: Boolean
-) : GlObject(id, isExternal), GpuBuffer {
+) : GlObject(glId0, isExternal), GpuBuffer {
     override fun close0() {
-        glDeleteBuffers(id)
+        glDeleteBuffers(glId)
     }
 }

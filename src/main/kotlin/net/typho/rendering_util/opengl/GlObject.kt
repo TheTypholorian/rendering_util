@@ -2,21 +2,21 @@ package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuObject
 
-inline val GlObject?.id: Int
-    get() = this?.id ?: 0
+inline val GlObject?.glId: Int
+    get() = this?.glId ?: 0
 
 abstract class GlObject(
-    private val id0: Int,
+    private val glId0: Int,
     @JvmField
     val isExternal: Boolean
 ) : GpuObject, GlNamed {
-    override val id: Int
+    override val glId: Int
         get() {
             if (isClosed) {
                 throw IllegalStateException("$this is already closed")
             }
 
-            return id0
+            return glId0
         }
     var isClosed = false
         protected set
