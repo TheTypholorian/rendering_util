@@ -22,6 +22,7 @@ dependencies {
     implementation("org.lwjgl:lwjgl-shaderc")
     implementation("org.lwjgl:lwjgl-stb")
     implementation("org.lwjgl:lwjgl-tinyfd")
+    implementation("org.lwjgl:lwjgl-vulkan")
     implementation("org.lwjgl:lwjgl::natives-windows")
     implementation("org.lwjgl:lwjgl-freetype::natives-windows")
     implementation("org.lwjgl:lwjgl-glfw::natives-windows")

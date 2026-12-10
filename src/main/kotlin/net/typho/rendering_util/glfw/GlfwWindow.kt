@@ -5,6 +5,8 @@ import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlRenderContext
 import net.typho.rendering_util.opengl.GlRenderContextImpl
 import net.typho.rendering_util.opengl.GlfwHintBuilder
+import net.typho.rendering_util.vulkan.VkContextBuilder
+import net.typho.rendering_util.vulkan.VkRenderContext
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.*
 import org.lwjgl.opengl.GL
@@ -273,6 +275,18 @@ open class GlfwWindow<C : RenderContext?>(
 
             override fun create(handle: Long) = GlRenderContextImpl(GL.createCapabilities())
         }
+
+        class Vulkan(
+            @JvmField
+            val config: VkContextBuilder
+        ) : RenderContextSupplier<VkRenderContext> {
+            override fun setup() {
+                config.applyHints()
+            }
+
+            override fun create(handle: Long): VkRenderContext {
+            }
+        }
     }
 
     open class Builder(
@@ -399,6 +413,8 @@ open class GlfwWindow<C : RenderContext?>(
         open fun buildNoApi() = build(RenderContextSupplier.NoApi)
 
         open fun buildOpenGL(config: GlContextBuilder) = build(RenderContextSupplier.OpenGL(config))
+
+        open fun buildVulkan(config: VkContextBuilder) = build(RenderContextSupplier.Vulkan(config))
 
         open fun <C : RenderContext?> build(context: RenderContextSupplier<C>): GlfwWindow<C> {
             GlfwInit.initialize()

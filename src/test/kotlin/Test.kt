@@ -11,8 +11,6 @@ import net.typho.rendering_util.opengl.GlContextBuilder
 import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
 import org.lwjgl.opengl.GL11.*
-import org.lwjgl.opengl.GL13.GL_SUBTRACT
-import org.lwjgl.opengl.GL14.glBlendEquation
 import java.awt.Color
 import java.awt.Dimension
 
@@ -89,9 +87,11 @@ fun main() {
         )
     )
 
+    /*
     glEnable(GL_BLEND)
     glBlendEquation(GL_SUBTRACT)
     glBlendFunc(GL_SRC_COLOR, GL_DST_COLOR)
+     */
 
     while (!window.shouldClose) {
         context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
