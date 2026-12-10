@@ -6,6 +6,7 @@ import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
+import org.joml.Vector4fc
 import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData
 import org.lwjgl.opengl.GL15.glGenBuffers
@@ -44,9 +45,10 @@ class GlRenderContextImpl(
         format: GpuVertexFormat,
         indexBuffer: GpuBuffer?
     ): GlVertexArray {
-        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer as GlBuffer, indexBuffer?.let { it as GlBuffer }, false)
+        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer as GlBuffer, null, false)
         stateManager.vertexArray = array
         stateManager[GlBufferTarget.ARRAY_BUFFER] = vertexBuffer
+        stateManager[GlBufferTarget.ELEMENT_ARRAY_BUFFER] = indexBuffer as GlBuffer?
 
         val stride = format.stride
         var offset = 0L
@@ -105,5 +107,30 @@ class GlRenderContextImpl(
         shaders.forEach { (type, id) -> glDeleteShader(id) }
 
         return GlShader(program, format, false)
+    }
+
+    override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {
+        var mask = 0
+
+        color?.let {
+            stateManager.clearColor = it
+            mask = mask or GL_COLOR_BUFFER_BIT
+        }
+
+        depth?.let {
+            stateManager.clearDepth = it
+            mask = mask or GL_DEPTH_BUFFER_BIT
+        }
+
+        stencil?.let {
+            stateManager.clearStencil = it
+            mask = mask or GL_STENCIL_BUFFER_BIT
+        }
+
+        if (mask == 0) {
+            throw IllegalArgumentException("Must specify at least one channel to clear")
+        }
+
+        glClear(mask)
     }
 }

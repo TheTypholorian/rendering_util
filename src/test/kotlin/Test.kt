@@ -6,10 +6,14 @@ import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 import net.typho.rendering_util.opengl.GlContextBuilder
+import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
 import org.lwjgl.opengl.GL11.GL_TRIANGLES
+import org.lwjgl.opengl.GL11.GL_UNSIGNED_INT
 import org.lwjgl.opengl.GL11.glDrawArrays
+import org.lwjgl.opengl.GL11.glDrawElements
 import org.lwjgl.opengl.GL11.glViewport
+import java.awt.Color
 import java.awt.Dimension
 
 fun main() {
@@ -26,36 +30,41 @@ fun main() {
         GpuVertexElement("a_Color", GpuDataType.UNSIGNED_BYTE, 4, interpretation = GpuVertexElement.Interpretation.NORMALIZED),
     )
     val vertexBuffer = context.createBuffer(
-        format * 3,
+        format * 4,
         GlBufferTarget.ARRAY_BUFFER,
         GlBufferUsage.STATIC_DRAW
     )
     context.upload(vertexBuffer, GlBufferTarget.ARRAY_BUFFER) {
-        putFloat(0.5f).putFloat(-0.5f)
-        put(0)
-        put(0)
-        put(0xFF.toByte())
-        put(0xFF.toByte())
+        fun vertex(x: Float, y: Float, r: Int, g: Int, b: Int, a: Int) {
+            putFloat(x).putFloat(y).put(r.toByte()).put(g.toByte()).put(b.toByte()).put(a.toByte())
+        }
 
-        putFloat(0f).putFloat(0.75f)
-        put(0)
-        put(0xFF.toByte())
-        put(0)
-        put(0xFF.toByte())
-
-        putFloat(-0.5f).putFloat(-0.5f)
-        put(0xFF.toByte())
-        put(0)
-        put(0)
-        put(0xFF.toByte())
+        vertex(-0.5f, -0.5f, 0xFF, 0, 0, 0xFF)
+        vertex(-0.5f, 0.5f, 0xFF, 0xFF, 0, 0xFF)
+        vertex(0.5f, 0.5f, 0, 0xFF, 0, 0xFF)
+        vertex(0.5f, -0.5f, 0, 0, 0xFF, 0xFF)
     }
-    val vertexArray = context.createVertexArray(vertexBuffer, format, null)
+    val indexBuffer = context.createBuffer(
+        Int.SIZE_BYTES * 6,
+        GlBufferTarget.ELEMENT_ARRAY_BUFFER,
+        GlBufferUsage.STATIC_DRAW
+    )
+    context.upload(indexBuffer, GlBufferTarget.ELEMENT_ARRAY_BUFFER) {
+        putInt(0)
+        putInt(1)
+        putInt(2)
+        putInt(2)
+        putInt(3)
+        putInt(0)
+    }
+    val vertexArray = context.createVertexArray(vertexBuffer, format, indexBuffer)
     val shader = context.createShader(
         format,
         listOf("f_Color"),
         mapOf(
             GpuShaderType.VERTEX to """
                 #version 330 core
+                
                 in vec2 a_Position;
                 in vec4 a_Color;
 
@@ -81,10 +90,12 @@ fun main() {
     )
 
     while (!window.shouldClose) {
+        context.clearColor(Color.getHSBColor(glfwGetTime().toFloat(), 0.75f, 1f))
+
         context.stateManager.shader = shader
         context.stateManager.vertexArray = vertexArray
 
-        glDrawArrays(GL_TRIANGLES, 0, 3)
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0L)
 
         window.pollEvents()
         window.swapBuffers()
