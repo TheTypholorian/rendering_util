@@ -3,20 +3,33 @@ package net.typho.rendering_util.glfw
 import net.typho.rendering_util.RenderContext
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.*
+import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.MemoryUtil.NULL
+import org.lwjgl.system.jni.JNINativeInterface
 import java.awt.Dimension
 import java.awt.Insets
 import java.awt.Point
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-open class GlfwWindow(
+open class GlfwWindow<C : RenderContext?>(
     @JvmField
-    val handle: Long
-) : RenderContext {
+    val handle: Long,
+    @JvmField
+    val context: C
+) : AutoCloseable {
     companion object {
-        init {
-        }
+        @JvmStatic
+        fun <C : RenderContext?> get(handle: Long) = MemoryUtil.memGlobalRefToObject<GlfwWindow<C>>(glfwGetWindowUserPointer(handle))
+
+        @JvmStatic
+        fun noApi(size: Dimension, title: String) = Builder(size, title, RenderContextSupplier.None)
+
+        @JvmStatic
+        fun opengl(
+            size: Dimension,
+            title: String
+        ) = Builder(size, title, RenderContextSupplier.OpenGL())
     }
 
     open var shouldClose: Boolean
@@ -69,9 +82,6 @@ open class GlfwWindow(
         set(value) = glfwSetWindowOpacity(handle, value)
     open val monitor: Long
         get() = glfwGetWindowMonitor(handle)
-    open var userPointer: Long
-        get() = glfwGetWindowUserPointer(handle)
-        set(value) = glfwSetWindowUserPointer(handle, value)
     open val focused by boolAttribDelegate(GLFW_FOCUSED)
     open var iconified: Boolean
         get() = getBoolAttrib(GLFW_ICONIFIED)
@@ -101,6 +111,12 @@ open class GlfwWindow(
     open val contextReleaseBehavior by attribDelegate(GLFW_CONTEXT_RELEASE_BEHAVIOR)
     open val contextNoError by attribDelegate(GLFW_CONTEXT_NO_ERROR)
     open val contextCreationApi by attribDelegate(GLFW_CONTEXT_CREATION_API)
+    @JvmField
+    protected val globalSelfRef = JNINativeInterface.NewGlobalRef(this)
+
+    init {
+        glfwSetWindowUserPointer(handle, globalSelfRef)
+    }
 
     protected open fun attribDelegate(attrib: Int) = object : ReadWriteProperty<Any, Int> {
         override fun getValue(thisRef: Any, property: KProperty<*>) = getAttrib(attrib)
@@ -202,36 +218,29 @@ open class GlfwWindow(
     fun pollEvents() = glfwPollEvents()
 
     fun swapBuffers() {
-        bind()
+        makeContextCurrent()
         glfwSwapBuffers(handle)
     }
 
     fun setSwapInterval(interval: Int) {
-        bind()
+        makeContextCurrent()
         glfwSwapInterval(interval)
     }
 
     fun isCurrentContext() = glfwGetCurrentContext() == handle
 
-    override fun bind() {
-        if (RenderContext.current.get() != this) {
-            RenderContext.current.set(this)
-            glfwMakeContextCurrent(handle)
-        }
+    fun makeContextCurrent() {
+        glfwMakeContextCurrent(handle)
     }
 
     override fun close() {
-        if (RenderContext.current.get() == this) {
-            glfwMakeContextCurrent(NULL)
-            RenderContext.current.remove()
-        }
-
+        JNINativeInterface.DeleteGlobalRef(globalSelfRef)
         glfwDestroyWindow(handle)
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is GlfwWindow) return false
+        if (other !is GlfwWindow<*>) return false
 
         if (handle != other.handle) return false
 
@@ -242,32 +251,50 @@ open class GlfwWindow(
         return handle.hashCode()
     }
 
-    open class Builder(
+    sealed interface RenderContextSupplier<C : RenderContext?> {
+        val share: Long?
+            get() = null
+
+        fun setup(builder: Builder<C>)
+
+        fun create(handle: Long): C
+
+        object None : RenderContextSupplier<RenderContext?> {
+            override fun setup(builder: Builder<RenderContext?>) {
+                builder.hint(GLFW_CLIENT_API, GLFW_NO_API)
+            }
+
+            override fun create(handle: Long) = null
+        }
+
+        class OpenGL : RenderContextSupplier<GlRenderContext> {
+        }
+    }
+
+    open class Builder<C : RenderContext?>(
         @JvmField
         protected var size: Dimension,
         @JvmField
-        protected var title: String
+        protected var title: String,
+        @JvmField
+        protected val context: RenderContextSupplier<C>
     ) {
-        constructor(width: Int, height: Int, title: String) : this(Dimension(width, height), title)
-
         @JvmField
         protected val hints = mutableMapOf<Int, Any>()
         @JvmField
         protected var monitor = 0L
-        @JvmField
-        protected var share = 0L
 
-        open fun hint(hint: Int, value: Boolean): Builder {
+        open fun hint(hint: Int, value: Boolean): Builder<C> {
             hints[hint] = value
             return this
         }
 
-        open fun hint(hint: Int, value: Int): Builder {
+        open fun hint(hint: Int, value: Int): Builder<C> {
             hints[hint] = value
             return this
         }
 
-        open fun hint(hint: Int, value: String): Builder {
+        open fun hint(hint: Int, value: String): Builder<C> {
             hints[hint] = value
             return this
         }
@@ -389,32 +416,29 @@ open class GlfwWindow(
 
         open fun waylandAppId(value: String) = hint(GLFW_WAYLAND_APP_ID, value)
 
-        open fun size(size: Dimension): Builder {
+        open fun size(size: Dimension): Builder<C> {
             this.size = size
             return this
         }
 
         open fun size(width: Int, height: Int) = size(Dimension(width, height))
 
-        open fun title(title: String): Builder {
+        open fun title(title: String): Builder<C> {
             this.title = title
             return this
         }
 
-        open fun monitor(monitor: Long): Builder {
+        open fun monitor(monitor: Long): Builder<C> {
             this.monitor = monitor
             return this
         }
 
-        open fun share(share: Long): Builder {
-            this.share = share
-            return this
-        }
-
-        open fun build(): GlfwWindow {
-            GLFW.initialize()
+        open fun build(): GlfwWindow<C> {
+            GlfwInit.initialize()
 
             glfwDefaultWindowHints()
+
+            context.setup(this)
 
             hints.forEach { (hint, value) ->
                 when (value) {
@@ -425,13 +449,13 @@ open class GlfwWindow(
                 }
             }
 
-            val handle = glfwCreateWindow(size.width, size.height, title, monitor, share)
+            val handle = glfwCreateWindow(size.width, size.height, title, monitor, context.share ?: 0L)
 
             if (handle == NULL) {
                 throw NullPointerException("Couldn't create glfw window")
             }
 
-            return GlfwWindow(handle).also { it.bind() }
+            return GlfwWindow(handle, context.create(handle))
         }
     }
 }

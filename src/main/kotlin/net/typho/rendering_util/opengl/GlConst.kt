@@ -1,6 +1,5 @@
 package net.typho.rendering_util.opengl
 
-interface GlConst {
-    val id: Int
+interface GlConst : GlNamed {
     val name: String
 }

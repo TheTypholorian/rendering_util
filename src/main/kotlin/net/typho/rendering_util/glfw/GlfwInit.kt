@@ -3,7 +3,7 @@ package net.typho.rendering_util.glfw
 import org.lwjgl.glfw.GLFW.glfwInit
 import org.lwjgl.glfw.GLFWErrorCallback
 
-object GLFW {
+object GlfwInit {
     init {
         GLFWErrorCallback.createPrint(System.err).set()
 

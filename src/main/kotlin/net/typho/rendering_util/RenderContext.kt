@@ -1,10 +1,9 @@
 package net.typho.rendering_util
 
-interface RenderContext : AutoCloseable {
-    companion object {
-        @JvmField
-        val current = ThreadLocal<RenderContext>()
-    }
+import net.typho.rendering_util.api.GpuBuffer
+import net.typho.rendering_util.opengl.GlBufferTarget
+import net.typho.rendering_util.opengl.GlBufferUsage
 
-    fun bind()
+abstract class RenderContext {
+    abstract fun createBuffer(length: Int, target: GlBufferTarget, usage: GlBufferUsage): GpuBuffer
 }
