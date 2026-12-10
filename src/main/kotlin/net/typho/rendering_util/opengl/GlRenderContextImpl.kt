@@ -1,6 +1,5 @@
 package net.typho.rendering_util.opengl
 
-import net.typho.rendering_util.api.GpuBuffer
 import org.lwjgl.opengl.GL15.glBufferData
 import org.lwjgl.opengl.GL15.glGenBuffers
 import org.lwjgl.opengl.GL44.glBufferStorage
@@ -15,7 +14,7 @@ class GlRenderContextImpl(
         length: Int,
         target: GlBufferTarget,
         usage: GlBufferUsage
-    ): GpuBuffer {
+    ): GlBuffer {
         val buffer = GlBuffer(glGenBuffers(), length, false)
         stateManager[target] = buffer
 

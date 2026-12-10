@@ -1,8 +1,13 @@
 package net.typho.rendering_util.glfw
 
 import net.typho.rendering_util.RenderContext
+import net.typho.rendering_util.opengl.GlContextBuilder
+import net.typho.rendering_util.opengl.GlRenderContext
+import net.typho.rendering_util.opengl.GlRenderContextImpl
+import net.typho.rendering_util.opengl.GlfwHintBuilder
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.*
+import org.lwjgl.opengl.GL
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.MemoryUtil.NULL
 import org.lwjgl.system.jni.JNINativeInterface
@@ -21,15 +26,6 @@ open class GlfwWindow<C : RenderContext?>(
     companion object {
         @JvmStatic
         fun <C : RenderContext?> get(handle: Long) = MemoryUtil.memGlobalRefToObject<GlfwWindow<C>>(glfwGetWindowUserPointer(handle))
-
-        @JvmStatic
-        fun noApi(size: Dimension, title: String) = Builder(size, title, RenderContextSupplier.None)
-
-        @JvmStatic
-        fun opengl(
-            size: Dimension,
-            title: String
-        ) = Builder(size, title, RenderContextSupplier.OpenGL())
     }
 
     open var shouldClose: Boolean
@@ -255,49 +251,38 @@ open class GlfwWindow<C : RenderContext?>(
         val share: Long?
             get() = null
 
-        fun setup(builder: Builder<C>)
+        fun setup()
 
         fun create(handle: Long): C
 
-        object None : RenderContextSupplier<RenderContext?> {
-            override fun setup(builder: Builder<RenderContext?>) {
-                builder.hint(GLFW_CLIENT_API, GLFW_NO_API)
+        object NoApi : RenderContextSupplier<RenderContext?> {
+            override fun setup() {
+                glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API)
             }
 
             override fun create(handle: Long) = null
         }
 
-        class OpenGL : RenderContextSupplier<GlRenderContext> {
+        class OpenGL(
+            @JvmField
+            val config: GlContextBuilder
+        ) : RenderContextSupplier<GlRenderContext> {
+            override fun setup() {
+                config.applyHints()
+            }
+
+            override fun create(handle: Long) = GlRenderContextImpl(GL.createCapabilities())
         }
     }
 
-    open class Builder<C : RenderContext?>(
+    open class Builder(
         @JvmField
         protected var size: Dimension,
         @JvmField
-        protected var title: String,
-        @JvmField
-        protected val context: RenderContextSupplier<C>
-    ) {
-        @JvmField
-        protected val hints = mutableMapOf<Int, Any>()
+        protected var title: String
+    ) : GlfwHintBuilder<Builder>() {
         @JvmField
         protected var monitor = 0L
-
-        open fun hint(hint: Int, value: Boolean): Builder<C> {
-            hints[hint] = value
-            return this
-        }
-
-        open fun hint(hint: Int, value: Int): Builder<C> {
-            hints[hint] = value
-            return this
-        }
-
-        open fun hint(hint: Int, value: String): Builder<C> {
-            hints[hint] = value
-            return this
-        }
 
         open fun focused(value: Boolean) = hint(GLFW_FOCUSED, value)
 
@@ -378,28 +363,6 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun doubleBuffer(value: Boolean) = hint(GLFW_DOUBLEBUFFER, value)
 
-        open fun clientApi(value: Int) = hint(GLFW_CLIENT_API, value)
-
-        open fun contextVersionMajor(value: Int) = hint(GLFW_CONTEXT_VERSION_MAJOR, value)
-
-        open fun contextVersionMinor(value: Int) = hint(GLFW_CONTEXT_VERSION_MINOR, value)
-
-        open fun contextVersion(major: Int, minor: Int) = contextVersionMajor(major).contextVersionMinor(minor)
-
-        open fun contextRobustness(value: Int) = hint(GLFW_CONTEXT_ROBUSTNESS, value)
-
-        open fun openglForwardCompat(value: Boolean) = hint(GLFW_OPENGL_FORWARD_COMPAT, value)
-
-        open fun contextDebug(value: Boolean) = hint(GLFW_CONTEXT_DEBUG, value)
-
-        open fun openglProfile(value: Int) = hint(GLFW_OPENGL_PROFILE, value)
-
-        open fun contextReleaseBehavior(value: Int) = hint(GLFW_CONTEXT_RELEASE_BEHAVIOR, value)
-
-        open fun contextNoError(value: Boolean) = hint(GLFW_CONTEXT_NO_ERROR, value)
-
-        open fun contextCreationApi(value: Int) = hint(GLFW_CONTEXT_CREATION_API, value)
-
         open fun scaleToMonitor(value: Boolean) = hint(GLFW_SCALE_TO_MONITOR, value)
 
         open fun scaleFramebuffer(value: Boolean) = hint(GLFW_SCALE_FRAMEBUFFER, value)
@@ -416,44 +379,41 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun waylandAppId(value: String) = hint(GLFW_WAYLAND_APP_ID, value)
 
-        open fun size(size: Dimension): Builder<C> {
+        open fun size(size: Dimension): Builder {
             this.size = size
             return this
         }
 
         open fun size(width: Int, height: Int) = size(Dimension(width, height))
 
-        open fun title(title: String): Builder<C> {
+        open fun title(title: String): Builder {
             this.title = title
             return this
         }
 
-        open fun monitor(monitor: Long): Builder<C> {
+        open fun monitor(monitor: Long): Builder {
             this.monitor = monitor
             return this
         }
 
-        open fun build(): GlfwWindow<C> {
+        open fun buildNoApi() = build(RenderContextSupplier.NoApi)
+
+        open fun buildOpenGL(config: GlContextBuilder) = build(RenderContextSupplier.OpenGL(config))
+
+        open fun <C : RenderContext?> build(context: RenderContextSupplier<C>): GlfwWindow<C> {
             GlfwInit.initialize()
 
             glfwDefaultWindowHints()
-
-            context.setup(this)
-
-            hints.forEach { (hint, value) ->
-                when (value) {
-                    is Boolean -> glfwWindowHint(hint, value.toGlfwInt())
-                    is Int -> glfwWindowHint(hint, value)
-                    is String -> glfwWindowHintString(hint, value)
-                    else -> throw IllegalStateException("Unsupported hint value $value for hint $hint")
-                }
-            }
+            applyHints()
+            context.setup()
 
             val handle = glfwCreateWindow(size.width, size.height, title, monitor, context.share ?: 0L)
 
             if (handle == NULL) {
                 throw NullPointerException("Couldn't create glfw window")
             }
+
+            glfwMakeContextCurrent(handle)
 
             return GlfwWindow(handle, context.create(handle))
         }
