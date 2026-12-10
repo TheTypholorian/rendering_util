@@ -27,8 +27,12 @@ dependencies {
     implementation("org.lwjgl:lwjgl-shaderc::natives-windows")
     implementation("org.lwjgl:lwjgl-stb::natives-windows")
     implementation("org.lwjgl:lwjgl-tinyfd::natives-windows")
+
     implementation("org.joml:joml:1.10.9")
     implementation("org.joml:joml-primitives:1.10.0")
+
+    // used by lwjgl-glfw
+    implementation("org.jspecify:jspecify:1.0.1")
 }
 
 kotlin {

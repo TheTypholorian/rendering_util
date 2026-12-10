@@ -3,6 +3,7 @@ import org.lwjgl.glfw.GLFW.glfwTerminate
 
 fun main() {
     val window = GlfwWindow.Builder(1080, 800, "Test Window")
+        .contextVersion(3, 3)
         .build()
 
     while (!window.shouldClose) {
@@ -10,5 +11,6 @@ fun main() {
         window.swapBuffers()
     }
 
+    window.close()
     glfwTerminate()
 }

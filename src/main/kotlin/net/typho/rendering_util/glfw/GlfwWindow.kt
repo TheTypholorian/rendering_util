@@ -2,8 +2,7 @@ package net.typho.rendering_util.glfw
 
 import net.typho.rendering_util.RenderContext
 import org.lwjgl.glfw.GLFW.*
-import org.lwjgl.glfw.GLFWErrorCallback
-import org.lwjgl.glfw.GLFWImage
+import org.lwjgl.glfw.*
 import org.lwjgl.system.MemoryUtil.NULL
 import java.awt.Dimension
 import java.awt.Insets
@@ -17,8 +16,6 @@ open class GlfwWindow(
 ) : RenderContext {
     companion object {
         init {
-            GLFWErrorCallback.createPrint(System.err).set()
-            glfwInit()
         }
     }
 
@@ -105,13 +102,13 @@ open class GlfwWindow(
     open val contextNoError by attribDelegate(GLFW_CONTEXT_NO_ERROR)
     open val contextCreationApi by attribDelegate(GLFW_CONTEXT_CREATION_API)
 
-    open fun attribDelegate(attrib: Int) = object : ReadWriteProperty<Any, Int> {
+    protected open fun attribDelegate(attrib: Int) = object : ReadWriteProperty<Any, Int> {
         override fun getValue(thisRef: Any, property: KProperty<*>) = getAttrib(attrib)
 
         override fun setValue(thisRef: Any, property: KProperty<*>, value: Int) = setAttrib(attrib, value)
     }
 
-    open fun boolAttribDelegate(attrib: Int) = object : ReadWriteProperty<Any, Boolean> {
+    protected open fun boolAttribDelegate(attrib: Int) = object : ReadWriteProperty<Any, Boolean> {
         override fun getValue(thisRef: Any, property: KProperty<*>) = getBoolAttrib(attrib)
 
         override fun setValue(thisRef: Any, property: KProperty<*>, value: Boolean) = setBoolAttrib(attrib, value)
@@ -161,6 +158,46 @@ open class GlfwWindow(
     open fun focus() = glfwFocusWindow(handle)
 
     open fun requestAttention() = glfwRequestWindowAttention(handle)
+
+    fun setPosCallback(callback: GLFWWindowPosCallbackI) = glfwSetWindowPosCallback(handle, callback)
+
+    fun setSizeCallback(callback: GLFWWindowSizeCallbackI) = glfwSetWindowSizeCallback(handle, callback)
+
+    fun setCloseCallback(callback: GLFWWindowCloseCallbackI) = glfwSetWindowCloseCallback(handle, callback)
+
+    fun setRefreshCallback(callback: GLFWWindowRefreshCallbackI) = glfwSetWindowRefreshCallback(handle, callback)
+
+    fun setFocusCallback(callback: GLFWWindowFocusCallbackI) = glfwSetWindowFocusCallback(handle, callback)
+
+    fun setIconifyCallback(callback: GLFWWindowIconifyCallbackI) = glfwSetWindowIconifyCallback(handle, callback)
+
+    fun setMaximizeCallback(callback: GLFWWindowMaximizeCallbackI) = glfwSetWindowMaximizeCallback(handle, callback)
+
+    fun setFramebufferSizeCallback(callback: GLFWFramebufferSizeCallbackI) = glfwSetFramebufferSizeCallback(handle, callback)
+
+    fun setContentScaleCallback(callback: GLFWWindowContentScaleCallbackI) = glfwSetWindowContentScaleCallback(handle, callback)
+
+    fun setKeyCallback(callback: GLFWKeyCallbackI) = glfwSetKeyCallback(handle, callback)
+
+    fun setCharCallback(callback: GLFWCharCallbackI) = glfwSetCharCallback(handle, callback)
+
+    fun setCharModsCallback(callback: GLFWCharModsCallbackI) = glfwSetCharModsCallback(handle, callback)
+
+    fun setPreeditCallback(callback: GLFWPreeditCallbackI) = glfwSetPreeditCallback(handle, callback)
+
+    fun setIMEStatusCallback(callback: GLFWIMEStatusCallbackI) = glfwSetIMEStatusCallback(handle, callback)
+
+    fun setPreeditCandidateCallback(callback: GLFWPreeditCandidateCallbackI) = glfwSetPreeditCandidateCallback(handle, callback)
+
+    fun setMouseButtonCallback(callback: GLFWMouseButtonCallbackI) = glfwSetMouseButtonCallback(handle, callback)
+
+    fun setCursorPosCallback(callback: GLFWCursorPosCallbackI) = glfwSetCursorPosCallback(handle, callback)
+
+    fun setCursorEnterCallback(callback: GLFWCursorEnterCallbackI) = glfwSetCursorEnterCallback(handle, callback)
+
+    fun setScrollCallback(callback: GLFWScrollCallbackI) = glfwSetScrollCallback(handle, callback)
+
+    fun setDropCallback(callback: GLFWDropCallbackI) = glfwSetDropCallback(handle, callback)
 
     fun pollEvents() = glfwPollEvents()
 
@@ -375,6 +412,8 @@ open class GlfwWindow(
         }
 
         open fun build(): GlfwWindow {
+            GLFW.initialize()
+
             glfwDefaultWindowHints()
 
             hints.forEach { (hint, value) ->
