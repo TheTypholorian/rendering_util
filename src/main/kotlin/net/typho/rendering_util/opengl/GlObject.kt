@@ -32,4 +32,19 @@ abstract class GlObject(
     }
 
     protected abstract fun close0()
+
+    abstract override fun toString(): String
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is GlObject) return false
+
+        if (glId0 != other.glId0) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return glId0
+    }
 }

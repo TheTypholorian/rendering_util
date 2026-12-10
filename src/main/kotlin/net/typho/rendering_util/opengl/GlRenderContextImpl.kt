@@ -1,9 +1,13 @@
 package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuBuffer
+import net.typho.rendering_util.api.GpuDataType
+import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuProgramLinkException
+import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
+import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
 import org.joml.Vector4fc
@@ -11,10 +15,11 @@ import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData
 import org.lwjgl.opengl.GL15.glGenBuffers
 import org.lwjgl.opengl.GL20.*
+import org.lwjgl.opengl.GL30.GL_MAP_WRITE_BIT
 import org.lwjgl.opengl.GL30.glBindFragDataLocation
 import org.lwjgl.opengl.GL30.glGenVertexArrays
+import org.lwjgl.opengl.GL30.glMapBufferRange
 import org.lwjgl.opengl.GL30.glVertexAttribIPointer
-import org.lwjgl.opengl.GL44.GL_DYNAMIC_STORAGE_BIT
 import org.lwjgl.opengl.GL44.glBufferStorage
 import org.lwjgl.opengl.GLCapabilities
 
@@ -26,13 +31,13 @@ class GlRenderContextImpl(
     override fun createBuffer(
         length: Int,
         target: GlBufferTarget,
-        usage: GlBufferUsage
-    ): GlBuffer {
+        usage: GlBufferUsage // TODO
+    ): GpuBuffer {
         val buffer = GlBuffer(glGenBuffers(), length, false)
         stateManager[target] = buffer
 
         if (capabilities.GL_ARB_buffer_storage) {
-            glBufferStorage(target.glId, length.toLong(), GL_DYNAMIC_STORAGE_BIT) // TODO
+            glBufferStorage(target.glId, length.toLong(), GL_MAP_WRITE_BIT)
         } else {
             glBufferData(target.glId, length.toLong(), usage.glId)
         }
@@ -40,15 +45,22 @@ class GlRenderContextImpl(
         return buffer
     }
 
+    override fun mapBuffer(target: GlBufferTarget, slice: GpuBuffer.Slice): GpuBuffer.Mapped {
+        stateManager[target] = slice.buffer
+        val buffer = glMapBufferRange(target.glId, slice.offset.toLong(), slice.length.toLong(), GL_MAP_WRITE_BIT)
+        buffer ?: throw IllegalStateException("Unable to map buffer slice $buffer")
+        return GlBuffer.Mapped(target, slice, buffer)
+    }
+
     override fun createVertexArray(
-        vertexBuffer: GpuBuffer,
         format: GpuVertexFormat,
+        vertexBuffer: GpuBuffer,
         indexBuffer: GpuBuffer?
-    ): GlVertexArray {
-        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer as GlBuffer, null, false)
+    ): GpuVertexArray {
+        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer, null, false)
         stateManager.vertexArray = array
         stateManager[GlBufferTarget.ARRAY_BUFFER] = vertexBuffer
-        stateManager[GlBufferTarget.ELEMENT_ARRAY_BUFFER] = indexBuffer as GlBuffer?
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, (indexBuffer as GlBuffer?).glId)
 
         val stride = format.stride
         var offset = 0L
@@ -73,7 +85,7 @@ class GlRenderContextImpl(
         return array
     }
 
-    override fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GlShader {
+    override fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader {
         val shaders = code.mapValues { (type, code) ->
             val id = glCreateShader(type.glId)
             glShaderSource(id, code)
@@ -132,5 +144,17 @@ class GlRenderContextImpl(
         }
 
         glClear(mask)
+    }
+
+    override fun drawIndexed(
+        shader: GpuShader,
+        vertexArray: GpuVertexArray,
+        type: GpuPrimitiveType,
+        count: Int,
+        indexType: GpuDataType
+    ) {
+        stateManager.shader = shader
+        stateManager.vertexArray = vertexArray
+        glDrawElements(type.glId, count, indexType.glId, 0L)
     }
 }

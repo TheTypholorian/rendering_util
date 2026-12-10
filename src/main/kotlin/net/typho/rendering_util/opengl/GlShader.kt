@@ -12,4 +12,8 @@ class GlShader(
     override fun close0() {
         glDeleteProgram(glId)
     }
+
+    override fun toString(): String {
+        return "GlShader(format=$format)"
+    }
 }

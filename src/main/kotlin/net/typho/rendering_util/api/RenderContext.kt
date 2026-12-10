@@ -5,11 +5,20 @@ import net.typho.rendering_util.opengl.GlBufferUsage
 import org.joml.Vector4f
 import org.joml.Vector4fc
 import java.awt.Color
+import java.nio.ByteBuffer
 
 interface RenderContext {
     fun createBuffer(length: Int, target: GlBufferTarget, usage: GlBufferUsage): GpuBuffer
 
-    fun createVertexArray(vertexBuffer: GpuBuffer, format: GpuVertexFormat, indexBuffer: GpuBuffer?): GpuVertexArray
+    fun mapBuffer(target: GlBufferTarget, slice: GpuBuffer.Slice): GpuBuffer.Mapped
+
+    fun uploadToBuffer(target: GlBufferTarget, slice: GpuBuffer.Slice, data: ByteBuffer.() -> Unit) {
+        mapBuffer(target, slice).use {
+            data(it.data)
+        }
+    }
+
+    fun createVertexArray(format: GpuVertexFormat, vertexBuffer: GpuBuffer, indexBuffer: GpuBuffer?): GpuVertexArray
 
     fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader
 
@@ -24,4 +33,6 @@ interface RenderContext {
     fun clearStencil(stencil: Int) = clear(null, null, stencil)
 
     fun clear(color: Vector4fc?, depth: Double?, stencil: Int?)
+
+    fun drawIndexed(shader: GpuShader, vertexArray: GpuVertexArray, type: GpuPrimitiveType, count: Int, indexType: GpuDataType)
 }

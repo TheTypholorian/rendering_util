@@ -1,25 +1,25 @@
 import net.typho.rendering_util.api.GpuDataType
+import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 import net.typho.rendering_util.opengl.GlContextBuilder
 import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
-import org.lwjgl.opengl.GL11.GL_TRIANGLES
-import org.lwjgl.opengl.GL11.GL_UNSIGNED_INT
-import org.lwjgl.opengl.GL11.glDrawArrays
-import org.lwjgl.opengl.GL11.glDrawElements
-import org.lwjgl.opengl.GL11.glViewport
+import org.lwjgl.opengl.GL11.*
+import org.lwjgl.opengl.GL13.GL_SUBTRACT
+import org.lwjgl.opengl.GL14.glBlendEquation
 import java.awt.Color
 import java.awt.Dimension
 
 fun main() {
     val window = GlfwWindow.Builder(Dimension(1080, 800), "Test Window")
         .buildOpenGL(GlContextBuilder().version(3, 3).debug(true))
-    val context = window.context
+    val context = window.context as RenderContext
 
     window.setFramebufferSizeCallback { window, width, height ->
         glViewport(0, 0, width, height)
@@ -34,22 +34,22 @@ fun main() {
         GlBufferTarget.ARRAY_BUFFER,
         GlBufferUsage.STATIC_DRAW
     )
-    context.upload(vertexBuffer, GlBufferTarget.ARRAY_BUFFER) {
+    context.uploadToBuffer(GlBufferTarget.ARRAY_BUFFER, vertexBuffer.slice()) {
         fun vertex(x: Float, y: Float, r: Int, g: Int, b: Int, a: Int) {
             putFloat(x).putFloat(y).put(r.toByte()).put(g.toByte()).put(b.toByte()).put(a.toByte())
         }
 
-        vertex(-0.5f, -0.5f, 0xFF, 0, 0, 0xFF)
-        vertex(-0.5f, 0.5f, 0xFF, 0xFF, 0, 0xFF)
-        vertex(0.5f, 0.5f, 0, 0xFF, 0, 0xFF)
-        vertex(0.5f, -0.5f, 0, 0, 0xFF, 0xFF)
+        vertex(-1f, -1f, 0xFF, 0, 0, 0xFF)
+        vertex(-1f, 1f, 0xFF, 0xFF, 0, 0xFF)
+        vertex(1f, 1f, 0, 0xFF, 0, 0xFF)
+        vertex(1f, -1f, 0, 0, 0xFF, 0xFF)
     }
     val indexBuffer = context.createBuffer(
         Int.SIZE_BYTES * 6,
         GlBufferTarget.ELEMENT_ARRAY_BUFFER,
         GlBufferUsage.STATIC_DRAW
     )
-    context.upload(indexBuffer, GlBufferTarget.ELEMENT_ARRAY_BUFFER) {
+    context.uploadToBuffer(GlBufferTarget.ELEMENT_ARRAY_BUFFER, indexBuffer.slice()) {
         putInt(0)
         putInt(1)
         putInt(2)
@@ -57,7 +57,7 @@ fun main() {
         putInt(3)
         putInt(0)
     }
-    val vertexArray = context.createVertexArray(vertexBuffer, format, indexBuffer)
+    val vertexArray = context.createVertexArray(format, vertexBuffer, indexBuffer)
     val shader = context.createShader(
         format,
         listOf("f_Color"),
@@ -89,13 +89,14 @@ fun main() {
         )
     )
 
+    glEnable(GL_BLEND)
+    glBlendEquation(GL_SUBTRACT)
+    glBlendFunc(GL_SRC_COLOR, GL_DST_COLOR)
+
     while (!window.shouldClose) {
-        context.clearColor(Color.getHSBColor(glfwGetTime().toFloat(), 0.75f, 1f))
+        context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
 
-        context.stateManager.shader = shader
-        context.stateManager.vertexArray = vertexArray
-
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0L)
+        context.drawIndexed(shader, vertexArray, GpuPrimitiveType.TRIANGLES, 6, GpuDataType.UNSIGNED_INT)
 
         window.pollEvents()
         window.swapBuffers()

@@ -1,5 +1,8 @@
 package net.typho.rendering_util.opengl
 
+import net.typho.rendering_util.api.GpuBuffer
+import net.typho.rendering_util.api.GpuShader
+import net.typho.rendering_util.api.GpuVertexArray
 import org.joml.Vector4fc
 import org.lwjgl.opengl.GL11.glClearColor
 import org.lwjgl.opengl.GL11.glClearDepth
@@ -29,26 +32,26 @@ interface GlStateManager {
         }
     }
 
-    var vertexArray: GlVertexArray?
-    var shader: GlShader?
+    var vertexArray: GpuVertexArray?
+    var shader: GpuShader?
     var clearColor: Vector4fc?
     var clearDepth: Double?
     var clearStencil: Int?
 
-    operator fun get(target: GlBufferTarget): GlBuffer?
+    operator fun get(target: GlBufferTarget): GpuBuffer?
 
-    operator fun set(target: GlBufferTarget, value: GlBuffer?)
+    operator fun set(target: GlBufferTarget, value: GpuBuffer?)
 
     open class Impl : GlStateManager {
-        override var vertexArray by delegate<GlVertexArray> { glBindVertexArray(it.glId) }
-        override var shader by delegate<GlShader> { glUseProgram(it.glId) }
+        override var vertexArray by delegate<GpuVertexArray> { glBindVertexArray((it as GlVertexArray?).glId) }
+        override var shader by delegate<GpuShader> { glUseProgram((it as GlShader?).glId) }
         override var clearColor by delegate<Vector4fc> { glClearColor(it?.x() ?: 0f, it?.y() ?: 0f, it?.z() ?: 0f, it?.w() ?: 0f) }
         override var clearDepth by delegate<Double> { glClearDepth(it ?: 0.0) }
         override var clearStencil by delegate<Int> { glClearStencil(it ?: 0) }
         @JvmField
-        protected val buffers = EnumMap<GlBufferTarget, GlBuffer?>(GlBufferTarget::class.java)
+        protected val buffers = EnumMap<GlBufferTarget, GpuBuffer?>(GlBufferTarget::class.java)
 
-        override fun get(target: GlBufferTarget): GlBuffer? {
+        override fun get(target: GlBufferTarget): GpuBuffer? {
             if (target == GlBufferTarget.ELEMENT_ARRAY_BUFFER) {
                 vertexArray?.let { return it.indexBuffer }
             }
@@ -56,16 +59,11 @@ interface GlStateManager {
             return buffers[target]
         }
 
-        override fun set(target: GlBufferTarget, value: GlBuffer?) {
-            if (target == GlBufferTarget.ELEMENT_ARRAY_BUFFER) {
-                vertexArray?.let {
-                    if (it.indexBuffer != value) {
-                        glBindBuffer(target.glId, value.glId)
-                        it.indexBuffer = value
-                    }
+        override fun set(target: GlBufferTarget, value: GpuBuffer?) {
+            value as GlBuffer?
 
-                    return
-                }
+            if (target == GlBufferTarget.ELEMENT_ARRAY_BUFFER && vertexArray != null) {
+                throw IllegalArgumentException("Cannot bind an element array buffer while a VAO is bound")
             }
 
             val current = get(target)

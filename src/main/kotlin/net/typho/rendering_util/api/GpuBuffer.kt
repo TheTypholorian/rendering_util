@@ -1,5 +1,7 @@
 package net.typho.rendering_util.api
 
+import java.nio.ByteBuffer
+
 interface GpuBuffer : GpuObject {
     val length: Int
 
@@ -17,4 +19,9 @@ interface GpuBuffer : GpuObject {
         @JvmField
         val length: Int
     )
+
+    interface Mapped : AutoCloseable {
+        val slice: Slice
+        val data: ByteBuffer
+    }
 }
