@@ -29,7 +29,9 @@ open class VkContextBuilder : GlfwHintBuilder<VkContextBuilder>() {
     @JvmField
     protected val extensions = mutableSetOf<String>()
 
-    var deviceValidator = VkDeviceValidator { device, properties, features -> true }
+    var deviceValidator = VkDeviceValidator { device, properties, features, extensions, stack ->
+        extensions.map { it.extensionNameString() }.containsAll(this.extensions)
+    }
     	protected set
 
     public override fun applyHints() = super.applyHints()
@@ -71,8 +73,8 @@ open class VkContextBuilder : GlfwHintBuilder<VkContextBuilder>() {
 
     fun validateDevice(validator: VkDeviceValidator): VkContextBuilder {
         val old = deviceValidator
-        deviceValidator = VkDeviceValidator { device, properties, features ->
-            old.isSuitable(device, properties, features) && validator.isSuitable(device, properties, features)
+        deviceValidator = VkDeviceValidator { device, properties, features, extensions, stack ->
+            old.isSuitable(device, properties, features, extensions, stack) && validator.isSuitable(device, properties, features, extensions, stack)
         }
         return this
     }
