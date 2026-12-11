@@ -7,7 +7,11 @@ import org.joml.Vector4fc
 import java.awt.Color
 import java.nio.ByteBuffer
 
-interface RenderContext {
+interface RenderContext : AutoCloseable {
+    fun swapBuffers()
+
+    fun viewport(x: Int, y: Int, width: Int, height: Int)
+
     fun createBuffer(length: Int, target: GlBufferTarget, usage: GlBufferUsage): GpuBuffer
 
     fun mapBuffer(target: GlBufferTarget, slice: GpuBuffer.Slice): GpuBuffer.Mapped

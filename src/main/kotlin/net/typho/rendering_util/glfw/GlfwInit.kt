@@ -12,6 +12,6 @@ object GlfwInit {
         }
     }
 
-    fun initialize() {
+    fun ensureInitialized() {
     }
 }

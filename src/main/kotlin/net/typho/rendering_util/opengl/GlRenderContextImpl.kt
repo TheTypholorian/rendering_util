@@ -10,7 +10,9 @@ import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.glfw.GlfwWindow
 import org.joml.Vector4fc
+import org.lwjgl.glfw.GLFW.glfwSwapBuffers
 import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData
 import org.lwjgl.opengl.GL15.glGenBuffers
@@ -23,10 +25,20 @@ import org.lwjgl.opengl.GL30.glVertexAttribIPointer
 import org.lwjgl.opengl.GL44.glBufferStorage
 import org.lwjgl.opengl.GLCapabilities
 
-class GlRenderContextImpl(
+open class GlRenderContextImpl(
+    @JvmField
+    protected val window: Long,
     capabilities: GLCapabilities
 ) : GlRenderContext(capabilities) {
     override val stateManager = GlStateManager.Impl()
+
+    override fun swapBuffers() {
+        glfwSwapBuffers(window)
+    }
+
+    override fun viewport(x: Int, y: Int, width: Int, height: Int) {
+        glViewport(x, y, width, height)
+    }
 
     override fun createBuffer(
         length: Int,

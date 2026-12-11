@@ -7,20 +7,20 @@ import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
-import net.typho.rendering_util.opengl.GlContextBuilder
+import net.typho.rendering_util.vulkan.VkContextBuilder
 import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
-import org.lwjgl.opengl.GL11.*
 import java.awt.Color
 import java.awt.Dimension
 
 fun main() {
     val window = GlfwWindow.Builder(Dimension(1080, 800), "Test Window")
-        .buildOpenGL(GlContextBuilder().version(3, 3).debug(true))
+        //.buildOpenGL(GlContextBuilder().debug(true))
+        .buildVulkan(VkContextBuilder().validationLayer("VK_LAYER_KHRONOS_validation").extension("VK_EXT_debug_utils"))
     val context = window.context as RenderContext
 
     window.setFramebufferSizeCallback { window, width, height ->
-        glViewport(0, 0, width, height)
+        context.viewport(0, 0, width, height)
     }
 
     val format = GpuVertexFormat(
@@ -99,10 +99,9 @@ fun main() {
         context.drawIndexed(shader, vertexArray, GpuPrimitiveType.TRIANGLES, 6, GpuDataType.UNSIGNED_INT)
 
         window.pollEvents()
-        window.swapBuffers()
+        context.swapBuffers()
     }
 
-    vertexArray.close()
     window.close()
     glfwTerminate()
 }

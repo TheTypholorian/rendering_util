@@ -6,6 +6,7 @@ open class GlContextBuilder : GlfwHintBuilder<GlContextBuilder>() {
     init {
         embeddedSystems(false)
         profile(GLFW_OPENGL_CORE_PROFILE)
+        version(3, 3)
     }
 
     public override fun applyHints() = super.applyHints()

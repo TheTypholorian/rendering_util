@@ -21,16 +21,19 @@ abstract class GlfwHintBuilder<B : GlfwHintBuilder<B>> {
 
     protected open fun hint(hint: Int, value: Boolean): B {
         hints[hint] = value
+        @Suppress("UNCHECKED_CAST")
         return this as B
     }
 
     protected open fun hint(hint: Int, value: Int): B {
         hints[hint] = value
+        @Suppress("UNCHECKED_CAST")
         return this as B
     }
 
     protected open fun hint(hint: Int, value: String): B {
         hints[hint] = value
+        @Suppress("UNCHECKED_CAST")
         return this as B
     }
 }

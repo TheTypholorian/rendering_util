@@ -8,4 +8,8 @@ abstract class GlRenderContext(
     val capabilities: GLCapabilities
 ) : RenderContext {
     abstract val stateManager: GlStateManager
+
+    // opengl context is managed by glfw so we don't need to do anything extra to destroy it
+    override fun close() {
+    }
 }

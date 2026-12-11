@@ -2,14 +2,10 @@ package net.typho.rendering_util.glfw
 
 import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
-import net.typho.rendering_util.opengl.GlRenderContext
-import net.typho.rendering_util.opengl.GlRenderContextImpl
 import net.typho.rendering_util.opengl.GlfwHintBuilder
 import net.typho.rendering_util.vulkan.VkContextBuilder
-import net.typho.rendering_util.vulkan.VkRenderContext
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.*
-import org.lwjgl.opengl.GL
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.MemoryUtil.NULL
 import org.lwjgl.system.jni.JNINativeInterface
@@ -215,24 +211,9 @@ open class GlfwWindow<C : RenderContext?>(
 
     fun pollEvents() = glfwPollEvents()
 
-    fun swapBuffers() {
-        makeContextCurrent()
-        glfwSwapBuffers(handle)
-    }
-
-    fun setSwapInterval(interval: Int) {
-        makeContextCurrent()
-        glfwSwapInterval(interval)
-    }
-
-    fun isCurrentContext() = glfwGetCurrentContext() == handle
-
-    fun makeContextCurrent() {
-        glfwMakeContextCurrent(handle)
-    }
-
     override fun close() {
         JNINativeInterface.DeleteGlobalRef(globalSelfRef)
+        context?.close()
         glfwDestroyWindow(handle)
     }
 
@@ -247,46 +228,6 @@ open class GlfwWindow<C : RenderContext?>(
 
     override fun hashCode(): Int {
         return handle.hashCode()
-    }
-
-    sealed interface RenderContextSupplier<C : RenderContext?> {
-        val share: Long?
-            get() = null
-
-        fun setup()
-
-        fun create(handle: Long): C
-
-        object NoApi : RenderContextSupplier<RenderContext?> {
-            override fun setup() {
-                glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API)
-            }
-
-            override fun create(handle: Long) = null
-        }
-
-        class OpenGL(
-            @JvmField
-            val config: GlContextBuilder
-        ) : RenderContextSupplier<GlRenderContext> {
-            override fun setup() {
-                config.applyHints()
-            }
-
-            override fun create(handle: Long) = GlRenderContextImpl(GL.createCapabilities())
-        }
-
-        class Vulkan(
-            @JvmField
-            val config: VkContextBuilder
-        ) : RenderContextSupplier<VkRenderContext> {
-            override fun setup() {
-                config.applyHints()
-            }
-
-            override fun create(handle: Long): VkRenderContext {
-            }
-        }
     }
 
     open class Builder(
@@ -412,12 +353,14 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun buildNoApi() = build(RenderContextSupplier.NoApi)
 
-        open fun buildOpenGL(config: GlContextBuilder) = build(RenderContextSupplier.OpenGL(config))
+        @JvmOverloads
+        open fun buildOpenGL(config: GlContextBuilder = GlContextBuilder()) = build(RenderContextSupplier.OpenGL(config))
 
-        open fun buildVulkan(config: VkContextBuilder) = build(RenderContextSupplier.Vulkan(config))
+        @JvmOverloads
+        open fun buildVulkan(config: VkContextBuilder = VkContextBuilder()) = build(RenderContextSupplier.Vulkan(config))
 
         open fun <C : RenderContext?> build(context: RenderContextSupplier<C>): GlfwWindow<C> {
-            GlfwInit.initialize()
+            GlfwInit.ensureInitialized()
 
             glfwDefaultWindowHints()
             applyHints()
@@ -428,8 +371,6 @@ open class GlfwWindow<C : RenderContext?>(
             if (handle == NULL) {
                 throw NullPointerException("Couldn't create glfw window")
             }
-
-            glfwMakeContextCurrent(handle)
 
             return GlfwWindow(handle, context.create(handle))
         }
