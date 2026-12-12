@@ -9,7 +9,8 @@ import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuTexture
 import net.typho.rendering_util.api.GpuTexture2D
-import net.typho.rendering_util.api.GpuTextureFormat
+import net.typho.rendering_util.api.GpuTextureReadFormat
+import net.typho.rendering_util.api.GpuTextureStorageFormat
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
@@ -64,14 +65,14 @@ open class GlRenderContextImpl(
         return GlBuffer.Mapped(target, slice, buffer)
     }
 
-    override fun createTexture2D(width: Int, height: Int, format: GpuTextureFormat): GpuTexture2D {
+    override fun createTexture2D(width: Int, height: Int, format: GpuTextureStorageFormat): GpuTexture2D {
         val texture = GlTexture2D(glGenTextures(), width, height, false)
         stateManager.texture2D = texture
 
         if (capabilities.GL_ARB_texture_storage) {
-            glTexStorage2D(GL_TEXTURE_2D, 0, format.glId, width, height)
+            glTexStorage2D(GL_TEXTURE_2D, 1, format.glId, width, height)
         } else {
-            glTexImage2D(GL_TEXTURE_2D, 0, format.glId, width, height, 0, 0, 0, 0L)
+            glTexImage2D(GL_TEXTURE_2D, 1, format.glId, width, height, 0, 0, 0, 0L)
         }
 
         return texture
@@ -79,7 +80,7 @@ open class GlRenderContextImpl(
 
     override fun uploadToTexture(
         texture: GpuTexture2D,
-        format: GpuTextureFormat,
+        format: GpuTextureReadFormat,
         x: Int,
         y: Int,
         width: Int,

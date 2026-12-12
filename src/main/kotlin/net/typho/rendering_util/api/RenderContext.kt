@@ -4,8 +4,15 @@ import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 import org.joml.Vector4f
 import org.joml.Vector4fc
+import org.lwjgl.stb.STBImage.stbi_failure_reason
+import org.lwjgl.stb.STBImage.stbi_image_free
+import org.lwjgl.stb.STBImage.stbi_load_from_memory
 import java.awt.Color
+import java.io.IOException
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Path
+import kotlin.io.path.readBytes
 
 interface RenderContext : AutoCloseable {
     fun swapBuffers()
@@ -22,11 +29,37 @@ interface RenderContext : AutoCloseable {
         }
     }
 
-    fun createTexture2D(width: Int, height: Int, format: GpuTextureFormat): GpuTexture2D
+    fun createTexture2D(width: Int, height: Int, format: GpuTextureStorageFormat): GpuTexture2D
 
-    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureFormat, x: Int, y: Int, width: Int, height: Int, data: ByteBuffer)
+    fun createTextureFromFile(buffer: ByteBuffer, format: GpuTextureStorageFormat): GpuTexture2D {
+        val width = IntArray(1)
+        val height = IntArray(1)
+        val channels = IntArray(1)
+        val data = stbi_load_from_memory(buffer, width, height, channels, 4) ?: throw IOException("Error reading image from file: ${stbi_failure_reason()?.trim()}")
+        val texture = createTexture2D(width[0], height[0], format)
+        uploadToTexture(texture, GpuTextureReadFormat.RGBA8UI, data)
+        stbi_image_free(data)
+        return texture
+    }
 
-    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureFormat, data: ByteBuffer) = uploadToTexture(texture, format, 0, 0, texture.width, texture.height, data)
+    fun createTextureFromFile(path: Path, format: GpuTextureStorageFormat): GpuTexture2D {
+        val data = path.readBytes()
+        val buffer = ByteBuffer.allocateDirect(data.size).put(data).flip()
+        return createTextureFromFile(buffer, format)
+    }
+
+    // TODO texture layers
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureReadFormat, x: Int, y: Int, width: Int, height: Int, data: ByteBuffer)
+
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureReadFormat, data: ByteBuffer) = uploadToTexture(texture, format, 0, 0, texture.width, texture.height, data)
+
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureReadFormat, x: Int, y: Int, width: Int, height: Int, data: ByteBuffer.() -> Unit) {
+        val buffer = ByteBuffer.allocateDirect(width * height * format.componentCount * format.componentType.size).order(ByteOrder.nativeOrder())
+        data(buffer)
+        uploadToTexture(texture, format, x, y, width, height, buffer.flip())
+    }
+
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureReadFormat, data: ByteBuffer.() -> Unit) = uploadToTexture(texture, format, 0, 0, texture.width, texture.height, data)
 
     fun createVertexArray(format: GpuVertexFormat, vertexBuffer: GpuBuffer, indexBuffer: GpuBuffer?): GpuVertexArray
 

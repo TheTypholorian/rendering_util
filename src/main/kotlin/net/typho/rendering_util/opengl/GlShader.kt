@@ -21,7 +21,7 @@ open class GlShader(
     @JvmField
     protected val uniforms = mutableMapOf<String, Uniform?>()
     @JvmField
-    protected var nextTextureBinding = 1
+    protected var nextTextureBinding = 0
     @JvmField
     protected val textureBindings = mutableMapOf<String, Int>()
 
