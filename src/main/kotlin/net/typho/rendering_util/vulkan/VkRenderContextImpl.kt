@@ -3,6 +3,7 @@ package net.typho.rendering_util.vulkan
 import net.typho.rendering_util.api.GpuBuffer
 import net.typho.rendering_util.api.GpuDataType
 import net.typho.rendering_util.api.GpuPrimitiveType
+import net.typho.rendering_util.api.GpuResourceCounts
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuTexture2D
@@ -24,6 +25,7 @@ open class VkRenderContextImpl(
     instance: VkInstance,
     surface: Long
 ) : VkRenderContext(instance, surface) {
+    override val resourceCounts = GpuResourceCounts()
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
 
     override fun swapBuffers() {

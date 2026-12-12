@@ -7,6 +7,7 @@ import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.util.FontAtlas
 import org.lwjgl.glfw.GLFW.glfwGetTime
+import org.lwjgl.glfw.GLFW.glfwSwapInterval
 import org.lwjgl.glfw.GLFW.glfwTerminate
 import org.lwjgl.opengl.GL11.GL_BLEND
 import org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA
@@ -103,6 +104,8 @@ fun main() {
     val text = "Hello World!\nTrying multiple lines\n\tWhat about tabs?\nX\tTesting tab alignment\nMin char is ! and max char is ~"
     val textDraw = fontAtlas.createTextBuffer(text, 0, 0, 0, 255)
 
+    glfwSwapInterval(0)
+
     while (!window.shouldClose) {
         context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
 
@@ -113,6 +116,12 @@ fun main() {
         window.pollEvents()
         context.swapBuffers()
     }
+
+    // TODO
+    textDraw.vertexArray.vertexBuffer.close()
+    textDraw.vertexArray.close()
+    fontAtlas.close()
+    textShader.close()
 
     window.close()
     glfwTerminate()

@@ -8,7 +8,7 @@ import net.typho.rendering_util.opengl.GlBufferUsage
 class QuadIndexBuffer(
     @JvmField
     val context: RenderContext
-) {
+) : AutoCloseable {
     private var size = 1024
     private var buffer = create()
 
@@ -41,5 +41,9 @@ class QuadIndexBuffer(
         size = newSize
         buffer = create()
         return buffer
+    }
+
+    override fun close() {
+        buffer.close()
     }
 }

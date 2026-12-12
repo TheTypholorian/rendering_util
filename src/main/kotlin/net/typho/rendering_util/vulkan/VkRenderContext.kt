@@ -13,6 +13,7 @@ abstract class VkRenderContext(
     val surface: Long
 ) : RenderContext {
     override fun close() {
+        super.close()
         vkDestroySurfaceKHR(instance, surface, null)
         vkDestroyInstance(instance, null)
     }

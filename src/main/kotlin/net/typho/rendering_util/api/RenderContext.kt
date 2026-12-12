@@ -15,7 +15,13 @@ import java.nio.file.Path
 import kotlin.io.path.readBytes
 
 interface RenderContext : AutoCloseable {
+    val resourceCounts: GpuResourceCounts
     val quadIndexBuffer: QuadIndexBuffer
+
+    override fun close() {
+        quadIndexBuffer.close()
+        resourceCounts.ensureEmpty("Not all gpu resources in context $this were freed before closing")
+    }
 
     fun swapBuffers()
 

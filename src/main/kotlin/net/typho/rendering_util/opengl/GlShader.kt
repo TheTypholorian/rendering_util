@@ -1,5 +1,6 @@
 package net.typho.rendering_util.opengl
 
+import net.typho.rendering_util.api.GpuResourceCounts
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuVertexFormat
 import org.joml.Matrix2fc
@@ -15,9 +16,10 @@ import org.lwjgl.opengl.GL20.*
 
 open class GlShader(
     glId0: Int,
+    resourceCounts: GpuResourceCounts?,
     override val format: GpuVertexFormat,
     isExternal: Boolean
-) : GlObject(glId0, isExternal), GpuShader {
+) : GlObject(glId0, resourceCounts, isExternal), GpuShader {
     @JvmField
     protected val uniforms = mutableMapOf<String, Uniform?>()
     @JvmField
@@ -27,6 +29,7 @@ open class GlShader(
 
     override fun close0() {
         glDeleteProgram(glId)
+        resourceCounts?.shaders--
     }
 
     override fun toString(): String {

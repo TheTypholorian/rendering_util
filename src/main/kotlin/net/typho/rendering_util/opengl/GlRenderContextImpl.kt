@@ -4,6 +4,7 @@ import net.typho.rendering_util.api.GpuBuffer
 import net.typho.rendering_util.api.GpuDataType
 import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuProgramLinkException
+import net.typho.rendering_util.api.GpuResourceCounts
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
@@ -35,6 +36,7 @@ open class GlRenderContextImpl(
     protected val window: Long,
     capabilities: GLCapabilities
 ) : GlRenderContext(capabilities) {
+    override val resourceCounts = GpuResourceCounts()
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
     override val stateManager = GlStateManager.Impl()
 
@@ -51,7 +53,8 @@ open class GlRenderContextImpl(
         target: GlBufferTarget,
         usage: GlBufferUsage // TODO
     ): GpuBuffer {
-        val buffer = GlBuffer(glGenBuffers(), length, false)
+        resourceCounts.buffers++
+        val buffer = GlBuffer(glGenBuffers(), resourceCounts, length, false)
         stateManager[target] = buffer
 
         if (capabilities.GL_ARB_buffer_storage) {
@@ -71,7 +74,8 @@ open class GlRenderContextImpl(
     }
 
     override fun createTexture2D(width: Int, height: Int, format: GpuTextureStorageFormat): GpuTexture2D {
-        val texture = GlTexture2D(glGenTextures(), width, height, false)
+        resourceCounts.texture2Ds++
+        val texture = GlTexture2D(glGenTextures(), resourceCounts, width, height, false)
         stateManager.texture2D = texture
 
         if (capabilities.GL_ARB_texture_storage) {
@@ -101,7 +105,8 @@ open class GlRenderContextImpl(
         vertexBuffer: GpuBuffer,
         indexBuffer: GpuBuffer?
     ): GpuVertexArray {
-        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer, indexBuffer, false)
+        resourceCounts.vertexArrays++
+        val array = GlVertexArray(glGenVertexArrays(), resourceCounts, format, vertexBuffer, indexBuffer, false)
         stateManager.vertexArray = array
         stateManager[GlBufferTarget.ARRAY_BUFFER] = vertexBuffer
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, (indexBuffer as GlBuffer?).glId)
@@ -162,7 +167,8 @@ open class GlRenderContextImpl(
 
         shaders.forEach { (type, id) -> glDeleteShader(id) }
 
-        return GlShader(program, format, false)
+        resourceCounts.shaders++
+        return GlShader(program, resourceCounts, format, false)
     }
 
     override fun createPipeline(setup: RenderSetup): RenderPipeline {
@@ -196,5 +202,9 @@ open class GlRenderContextImpl(
         }
 
         glClear(mask)
+    }
+
+    override fun toString(): String {
+        return "GlRenderContextImpl(window=$window)"
     }
 }
