@@ -22,9 +22,17 @@ interface RenderContext : AutoCloseable {
         }
     }
 
+    fun createTexture2D(width: Int, height: Int, format: GpuTextureFormat): GpuTexture2D
+
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureFormat, x: Int, y: Int, width: Int, height: Int, data: ByteBuffer)
+
+    fun uploadToTexture(texture: GpuTexture2D, format: GpuTextureFormat, data: ByteBuffer) = uploadToTexture(texture, format, 0, 0, texture.width, texture.height, data)
+
     fun createVertexArray(format: GpuVertexFormat, vertexBuffer: GpuBuffer, indexBuffer: GpuBuffer?): GpuVertexArray
 
     fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader
+
+    fun setUniform(name: String, value: Any)
 
     fun clearColor(argb: Int) = clearColor(Color(argb, true))
 

@@ -2,18 +2,74 @@ package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuVertexFormat
-import org.lwjgl.opengl.GL20.glDeleteProgram
+import org.joml.Matrix2fc
+import org.joml.Matrix3fc
+import org.joml.Matrix4fc
+import org.joml.Vector2fc
+import org.joml.Vector2ic
+import org.joml.Vector3fc
+import org.joml.Vector3ic
+import org.joml.Vector4fc
+import org.joml.Vector4ic
+import org.lwjgl.opengl.GL20.*
 
-class GlShader(
+open class GlShader(
     glId0: Int,
     override val format: GpuVertexFormat,
     isExternal: Boolean
 ) : GlObject(glId0, isExternal), GpuShader {
+    @JvmField
+    protected val uniforms = mutableMapOf<String, Uniform?>()
+    @JvmField
+    protected var nextTextureBinding = 1
+    @JvmField
+    protected val textureBindings = mutableMapOf<String, Int>()
+
     override fun close0() {
         glDeleteProgram(glId)
     }
 
     override fun toString(): String {
         return "GlShader(format=$format)"
+    }
+
+    fun getUniform(name: String) = uniforms.computeIfAbsent(name) {
+        val location = glGetUniformLocation(glId, name)
+        if (location == -1) {
+            println("Uniform '$name' does not exist in shader $this")
+            null
+        } else Uniform(location)
+    }
+
+    fun getTextureBindingId(name: String) = textureBindings.computeIfAbsent(name) { nextTextureBinding++ }
+
+    inner class Uniform(
+        @JvmField
+        val location: Int,
+        @JvmField
+        var value: Any? = null
+    ) {
+        fun set(value: Any) {
+            if (this.value != value) {
+                when (value) {
+                    is Int -> glUniform1i(location, value)
+                    is Vector2ic -> glUniform2i(location, value.x(), value.y())
+                    is Vector3ic -> glUniform3i(location, value.x(), value.y(), value.z())
+                    is Vector4ic -> glUniform4i(location, value.x(), value.y(), value.z(), value.w())
+
+                    is Float -> glUniform1f(location, value)
+                    is Vector2fc -> glUniform2f(location, value.x(), value.y())
+                    is Vector3fc -> glUniform3f(location, value.x(), value.y(), value.z())
+                    is Vector4fc -> glUniform4f(location, value.x(), value.y(), value.z(), value.w())
+
+                    is Matrix2fc -> glUniformMatrix2fv(location, false, value.get(FloatArray(4)))
+                    is Matrix3fc -> glUniformMatrix3fv(location, false, value.get(FloatArray(9)))
+                    is Matrix4fc -> glUniformMatrix4fv(location, false, value.get(FloatArray(16)))
+
+                    else -> throw IllegalArgumentException("Unrecognized uniform value $value")
+                }
+                this.value = value
+            }
+        }
     }
 }

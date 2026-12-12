@@ -7,23 +7,23 @@ import net.typho.rendering_util.api.GpuProgramLinkException
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
+import net.typho.rendering_util.api.GpuTexture
+import net.typho.rendering_util.api.GpuTexture2D
+import net.typho.rendering_util.api.GpuTextureFormat
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
-import net.typho.rendering_util.glfw.GlfwWindow
 import org.joml.Vector4fc
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers
 import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData
 import org.lwjgl.opengl.GL15.glGenBuffers
 import org.lwjgl.opengl.GL20.*
-import org.lwjgl.opengl.GL30.GL_MAP_WRITE_BIT
-import org.lwjgl.opengl.GL30.glBindFragDataLocation
-import org.lwjgl.opengl.GL30.glGenVertexArrays
-import org.lwjgl.opengl.GL30.glMapBufferRange
-import org.lwjgl.opengl.GL30.glVertexAttribIPointer
+import org.lwjgl.opengl.GL30.*
+import org.lwjgl.opengl.GL42.glTexStorage2D
 import org.lwjgl.opengl.GL44.glBufferStorage
 import org.lwjgl.opengl.GLCapabilities
+import java.nio.ByteBuffer
 
 open class GlRenderContextImpl(
     @JvmField
@@ -64,12 +64,38 @@ open class GlRenderContextImpl(
         return GlBuffer.Mapped(target, slice, buffer)
     }
 
+    override fun createTexture2D(width: Int, height: Int, format: GpuTextureFormat): GpuTexture2D {
+        val texture = GlTexture2D(glGenTextures(), width, height, false)
+        stateManager.texture2D = texture
+
+        if (capabilities.GL_ARB_texture_storage) {
+            glTexStorage2D(GL_TEXTURE_2D, 0, format.glId, width, height)
+        } else {
+            glTexImage2D(GL_TEXTURE_2D, 0, format.glId, width, height, 0, 0, 0, 0L)
+        }
+
+        return texture
+    }
+
+    override fun uploadToTexture(
+        texture: GpuTexture2D,
+        format: GpuTextureFormat,
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int,
+        data: ByteBuffer
+    ) {
+        stateManager.texture2D = texture
+        glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, format.glId, format.componentType.glId, data)
+    }
+
     override fun createVertexArray(
         format: GpuVertexFormat,
         vertexBuffer: GpuBuffer,
         indexBuffer: GpuBuffer?
     ): GpuVertexArray {
-        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer, null, false)
+        val array = GlVertexArray(glGenVertexArrays(), format, vertexBuffer, indexBuffer, false)
         stateManager.vertexArray = array
         stateManager[GlBufferTarget.ARRAY_BUFFER] = vertexBuffer
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, (indexBuffer as GlBuffer?).glId)
@@ -131,6 +157,21 @@ open class GlRenderContextImpl(
         shaders.forEach { (type, id) -> glDeleteShader(id) }
 
         return GlShader(program, format, false)
+    }
+
+    override fun setUniform(name: String, value: Any) {
+        val shader = stateManager.shader ?: throw NullPointerException("Must bind a shader before calling setUniform")
+        shader as GlShader
+        val uniform = shader.getUniform(name) ?: return
+
+        if (value is GpuTexture) {
+            val id = shader.getTextureBindingId(name)
+            uniform.set(id)
+            stateManager.activeTextureSlot = id
+            stateManager.texture2D = value as GlTexture2D // TODO
+        } else {
+            uniform.set(value)
+        }
     }
 
     override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {

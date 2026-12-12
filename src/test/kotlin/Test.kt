@@ -1,22 +1,31 @@
 import net.typho.rendering_util.api.GpuDataType
 import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuShaderType
+import net.typho.rendering_util.api.GpuTextureFormat
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
 import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
-import net.typho.rendering_util.vulkan.VkContextBuilder
+import net.typho.rendering_util.opengl.GlContextBuilder
 import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
+import org.lwjgl.opengl.GL11.GL_BLEND
+import org.lwjgl.opengl.GL11.GL_DST_COLOR
+import org.lwjgl.opengl.GL11.GL_SRC_COLOR
+import org.lwjgl.opengl.GL11.glBlendFunc
+import org.lwjgl.opengl.GL11.glEnable
+import org.lwjgl.opengl.GL13.GL_SUBTRACT
+import org.lwjgl.opengl.GL14.glBlendEquation
 import java.awt.Color
 import java.awt.Dimension
+import java.nio.ByteBuffer
 
 fun main() {
     val window = GlfwWindow.Builder(Dimension(1080, 800), "Test Window")
-        //.buildOpenGL(GlContextBuilder().debug(true))
-        .buildVulkan(VkContextBuilder().validationLayer("VK_LAYER_KHRONOS_validation").extension("VK_EXT_debug_utils"))
+        .buildOpenGL(GlContextBuilder().debug(true))
+        //.buildVulkan(VkContextBuilder().validationLayer("VK_LAYER_KHRONOS_validation").extension("VK_EXT_debug_utils"))
     val context = window.context as RenderContext
 
     window.setFramebufferSizeCallback { window, width, height ->
@@ -87,11 +96,12 @@ fun main() {
         )
     )
 
-    /*
     glEnable(GL_BLEND)
     glBlendEquation(GL_SUBTRACT)
     glBlendFunc(GL_SRC_COLOR, GL_DST_COLOR)
-     */
+
+    val texture = context.createTexture2D(4, 4, GpuTextureFormat.RGBA8_UINT)
+    context.uploadToTexture(texture, GpuTextureFormat.RGBA8_UINT, ByteBuffer.)
 
     while (!window.shouldClose) {
         context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
