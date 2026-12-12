@@ -13,6 +13,11 @@ import org.joml.Vector3ic
 import org.joml.Vector4fc
 import org.joml.Vector4ic
 import org.lwjgl.opengl.GL20.*
+import java.awt.Color
+import java.awt.Dimension
+import java.awt.Point
+import java.awt.geom.Dimension2D
+import java.awt.geom.Point2D
 
 open class GlShader(
     glId0: Int,
@@ -59,11 +64,16 @@ open class GlShader(
                     is Vector2ic -> glUniform2i(location, value.x(), value.y())
                     is Vector3ic -> glUniform3i(location, value.x(), value.y(), value.z())
                     is Vector4ic -> glUniform4i(location, value.x(), value.y(), value.z(), value.w())
+                    is Point -> glUniform2i(location, value.x, value.y)
+                    is Dimension -> glUniform2i(location, value.width, value.height)
 
                     is Float -> glUniform1f(location, value)
                     is Vector2fc -> glUniform2f(location, value.x(), value.y())
                     is Vector3fc -> glUniform3f(location, value.x(), value.y(), value.z())
                     is Vector4fc -> glUniform4f(location, value.x(), value.y(), value.z(), value.w())
+                    is Point2D -> glUniform2f(location, value.x.toFloat(), value.y.toFloat())
+                    is Dimension2D -> glUniform2f(location, value.width.toFloat(), value.height.toFloat())
+                    is Color -> glUniform4f(location, value.red / 255f, value.green / 255f, value.blue / 255f, value.alpha / 255f)
 
                     is Matrix2fc -> glUniformMatrix2fv(location, false, value.get(FloatArray(4)))
                     is Matrix3fc -> glUniformMatrix3fv(location, false, value.get(FloatArray(9)))

@@ -72,9 +72,11 @@ fun main() {
 
                 out vec2 v_TexCoord;
                 out vec4 v_Color;
+                
+                uniform ivec2 u_ScreenSize;
 
                 void main() {
-                    gl_Position = vec4(a_Position / 1000.0, 0.0, 1.0);
+                    gl_Position = vec4((a_Position / vec2(u_ScreenSize)) * 2 + vec2(-1.0, 1.0), 0.0, 1.0);
                     v_TexCoord = a_TexCoord;
                     v_Color = a_Color;
                 }
@@ -110,6 +112,7 @@ fun main() {
         context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
 
         context.createPass(textPipeline).use { pass ->
+            pass.setUniform("u_ScreenSize", window.framebufferSize)
             pass.draw(textDraw)
         }
 

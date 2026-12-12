@@ -139,7 +139,7 @@ class FontAtlas(
             }
 
             var x = 0f
-            var y = 0f
+            var y = -lineHeight
 
             for (char in text) {
                 if (char == '\n') {
