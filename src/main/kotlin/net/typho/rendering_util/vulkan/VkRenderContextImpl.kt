@@ -10,8 +10,12 @@ import net.typho.rendering_util.api.GpuTextureReadFormat
 import net.typho.rendering_util.api.GpuTextureStorageFormat
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.api.RenderPass
+import net.typho.rendering_util.api.RenderPipeline
+import net.typho.rendering_util.api.RenderSetup
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
+import net.typho.rendering_util.util.QuadIndexBuffer
 import org.joml.Vector4fc
 import org.lwjgl.vulkan.VkInstance
 import java.nio.ByteBuffer
@@ -20,6 +24,8 @@ open class VkRenderContextImpl(
     instance: VkInstance,
     surface: Long
 ) : VkRenderContext(instance, surface) {
+    override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
+
     override fun swapBuffers() {
         TODO("Not yet implemented")
     }
@@ -79,21 +85,15 @@ open class VkRenderContextImpl(
         TODO("Not yet implemented")
     }
 
-    override fun setUniform(name: String, value: Any) {
+    override fun createPipeline(setup: RenderSetup): RenderPipeline {
+        TODO("Not yet implemented")
+    }
+
+    override fun createPass(pipeline: RenderPipeline): RenderPass {
         TODO("Not yet implemented")
     }
 
     override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun drawIndexed(
-        shader: GpuShader,
-        vertexArray: GpuVertexArray,
-        type: GpuPrimitiveType,
-        count: Int,
-        indexType: GpuDataType
-    ) {
         TODO("Not yet implemented")
     }
 }

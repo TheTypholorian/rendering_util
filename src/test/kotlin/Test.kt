@@ -1,23 +1,18 @@
 import net.typho.rendering_util.api.GpuDataType
 import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuShaderType
-import net.typho.rendering_util.api.GpuTextureReadFormat
-import net.typho.rendering_util.api.GpuTextureStorageFormat
-import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.api.RenderSetup
 import net.typho.rendering_util.glfw.GlfwWindow
-import net.typho.rendering_util.opengl.GlBufferTarget
-import net.typho.rendering_util.opengl.GlBufferUsage
 import net.typho.rendering_util.opengl.GlContextBuilder
+import net.typho.rendering_util.util.FontAtlas
 import org.lwjgl.glfw.GLFW.glfwGetTime
 import org.lwjgl.glfw.GLFW.glfwTerminate
 import org.lwjgl.opengl.GL11.GL_BLEND
-import org.lwjgl.opengl.GL11.GL_DST_COLOR
-import org.lwjgl.opengl.GL11.GL_SRC_COLOR
+import org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA
+import org.lwjgl.opengl.GL11.GL_SRC_ALPHA
 import org.lwjgl.opengl.GL11.glBlendFunc
 import org.lwjgl.opengl.GL11.glEnable
-import org.lwjgl.opengl.GL13.GL_SUBTRACT
-import org.lwjgl.opengl.GL14.glBlendEquation
 import java.awt.Color
 import java.awt.Dimension
 import kotlin.io.path.Path
@@ -32,13 +27,9 @@ fun main() {
         context.viewport(0, 0, width, height)
     }
 
-    val format = GpuVertexFormat(
-        GpuVertexElement("a_Position", GpuDataType.FLOAT, 2),
-        GpuVertexElement("a_TexCoord", GpuDataType.FLOAT, 2),
-        GpuVertexElement("a_Color", GpuDataType.UNSIGNED_BYTE, 4, interpretation = GpuVertexElement.Interpretation.NORMALIZED),
-    )
+    /*
     val vertexBuffer = context.createBuffer(
-        format * 4,
+        textFormat * 4,
         GlBufferTarget.ARRAY_BUFFER,
         GlBufferUsage.STATIC_DRAW
     )
@@ -65,9 +56,10 @@ fun main() {
         putInt(3)
         putInt(0)
     }
-    val vertexArray = context.createVertexArray(format, vertexBuffer, indexBuffer)
-    val shader = context.createShader(
-        format,
+    val vertexArray = context.createVertexArray(textFormat, vertexBuffer, indexBuffer)
+    */
+    val textShader = context.createShader(
+        GpuVertexFormat.text,
         listOf("f_Color"),
         mapOf(
             GpuShaderType.VERTEX to """
@@ -81,7 +73,7 @@ fun main() {
                 out vec4 v_Color;
 
                 void main() {
-                    gl_Position = vec4(a_Position, 0.0, 1.0);
+                    gl_Position = vec4(a_Position / 1000.0, 0.0, 1.0);
                     v_TexCoord = a_TexCoord;
                     v_Color = a_Color;
                 }
@@ -97,25 +89,26 @@ fun main() {
                 out vec4 f_Color;
 
                 void main() {
-                    f_Color = texture(u_Texture, v_TexCoord) * v_Color;
+                    f_Color = vec4(v_Color.rgb, v_Color.a * texture(u_Texture, v_TexCoord).r);
                 }
             """.trimIndent()
         )
     )
 
     glEnable(GL_BLEND)
-    glBlendEquation(GL_SUBTRACT)
-    glBlendFunc(GL_SRC_COLOR, GL_DST_COLOR)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 
-    val texture = context.createTextureFromFile(Path("test.png"), GpuTextureStorageFormat.RGBA8)
+    val textPipeline = context.createPipeline(RenderSetup(textShader))
+    val fontAtlas = FontAtlas(context, Path("Comic Sans MS.ttf"), 512, 0 until 128, 96f)
+    val text = "Hello World!\nTrying multiple lines\n\tWhat about tabs?\nX\tTesting tab alignment\nMin char is ! and max char is ~"
+    val textDraw = fontAtlas.createTextBuffer(text, 0, 0, 0, 255)
 
     while (!window.shouldClose) {
         context.clearColor(Color.getHSBColor(glfwGetTime().toFloat() / 4f, 1f, 1f))
 
-        context.stateManager.shader = shader
-        context.setUniform("u_Texture", texture)
-
-        context.drawIndexed(shader, vertexArray, GpuPrimitiveType.TRIANGLES, 6, GpuDataType.UNSIGNED_INT)
+        context.createPass(textPipeline).use { pass ->
+            pass.draw(textDraw)
+        }
 
         window.pollEvents()
         context.swapBuffers()

@@ -14,6 +14,10 @@ import net.typho.rendering_util.api.GpuTextureStorageFormat
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.api.GpuVertexElement
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.api.RenderPass
+import net.typho.rendering_util.api.RenderPipeline
+import net.typho.rendering_util.api.RenderSetup
+import net.typho.rendering_util.util.QuadIndexBuffer
 import org.joml.Vector4fc
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers
 import org.lwjgl.opengl.GL11.GL_TRUE
@@ -31,6 +35,7 @@ open class GlRenderContextImpl(
     protected val window: Long,
     capabilities: GLCapabilities
 ) : GlRenderContext(capabilities) {
+    override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
     override val stateManager = GlStateManager.Impl()
 
     override fun swapBuffers() {
@@ -160,19 +165,12 @@ open class GlRenderContextImpl(
         return GlShader(program, format, false)
     }
 
-    override fun setUniform(name: String, value: Any) {
-        val shader = stateManager.shader ?: throw NullPointerException("Must bind a shader before calling setUniform")
-        shader as GlShader
-        val uniform = shader.getUniform(name) ?: return
+    override fun createPipeline(setup: RenderSetup): RenderPipeline {
+        return GlRenderPipeline(setup)
+    }
 
-        if (value is GpuTexture) {
-            val id = shader.getTextureBindingId(name)
-            uniform.set(id)
-            stateManager.activeTextureSlot = id
-            stateManager.texture2D = value as GlTexture2D // TODO
-        } else {
-            uniform.set(value)
-        }
+    override fun createPass(pipeline: RenderPipeline): RenderPass {
+        return GlRenderPass(this, pipeline)
     }
 
     override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {
@@ -198,17 +196,5 @@ open class GlRenderContextImpl(
         }
 
         glClear(mask)
-    }
-
-    override fun drawIndexed(
-        shader: GpuShader,
-        vertexArray: GpuVertexArray,
-        type: GpuPrimitiveType,
-        count: Int,
-        indexType: GpuDataType
-    ) {
-        stateManager.shader = shader
-        stateManager.vertexArray = vertexArray
-        glDrawElements(type.glId, count, indexType.glId, 0L)
     }
 }

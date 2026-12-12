@@ -2,11 +2,11 @@ package net.typho.rendering_util.api
 
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
+import net.typho.rendering_util.util.QuadIndexBuffer
+import net.typho.rendering_util.util.wrapDirectBuffer
 import org.joml.Vector4f
 import org.joml.Vector4fc
-import org.lwjgl.stb.STBImage.stbi_failure_reason
-import org.lwjgl.stb.STBImage.stbi_image_free
-import org.lwjgl.stb.STBImage.stbi_load_from_memory
+import org.lwjgl.stb.STBImage.*
 import java.awt.Color
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -15,6 +15,8 @@ import java.nio.file.Path
 import kotlin.io.path.readBytes
 
 interface RenderContext : AutoCloseable {
+    val quadIndexBuffer: QuadIndexBuffer
+
     fun swapBuffers()
 
     fun viewport(x: Int, y: Int, width: Int, height: Int)
@@ -35,17 +37,16 @@ interface RenderContext : AutoCloseable {
         val width = IntArray(1)
         val height = IntArray(1)
         val channels = IntArray(1)
+        stbi_set_flip_vertically_on_load(true)
         val data = stbi_load_from_memory(buffer, width, height, channels, 4) ?: throw IOException("Error reading image from file: ${stbi_failure_reason()?.trim()}")
         val texture = createTexture2D(width[0], height[0], format)
-        uploadToTexture(texture, GpuTextureReadFormat.RGBA8UI, data)
+        uploadToTexture(texture, GpuTextureReadFormat.RGBA_UBYTE, data)
         stbi_image_free(data)
         return texture
     }
 
     fun createTextureFromFile(path: Path, format: GpuTextureStorageFormat): GpuTexture2D {
-        val data = path.readBytes()
-        val buffer = ByteBuffer.allocateDirect(data.size).put(data).flip()
-        return createTextureFromFile(buffer, format)
+        return createTextureFromFile(path.readBytes().wrapDirectBuffer(), format)
     }
 
     // TODO texture layers
@@ -65,7 +66,9 @@ interface RenderContext : AutoCloseable {
 
     fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader
 
-    fun setUniform(name: String, value: Any)
+    fun createPipeline(setup: RenderSetup): RenderPipeline
+
+    fun createPass(pipeline: RenderPipeline): RenderPass
 
     fun clearColor(argb: Int) = clearColor(Color(argb, true))
 
@@ -78,6 +81,4 @@ interface RenderContext : AutoCloseable {
     fun clearStencil(stencil: Int) = clear(null, null, stencil)
 
     fun clear(color: Vector4fc?, depth: Double?, stencil: Int?)
-
-    fun drawIndexed(shader: GpuShader, vertexArray: GpuVertexArray, type: GpuPrimitiveType, count: Int, indexType: GpuDataType)
 }
