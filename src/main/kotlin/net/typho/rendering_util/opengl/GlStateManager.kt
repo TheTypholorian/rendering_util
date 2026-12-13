@@ -5,19 +5,14 @@ import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuTexture2D
 import net.typho.rendering_util.api.GpuVertexArray
 import net.typho.rendering_util.util.Color
-import org.lwjgl.opengl.GL11.GL_TEXTURE_2D
-import org.lwjgl.opengl.GL11.glBindTexture
-import org.lwjgl.opengl.GL11.glClearColor
-import org.lwjgl.opengl.GL11.glClearDepth
-import org.lwjgl.opengl.GL11.glClearStencil
-import org.lwjgl.opengl.GL11.glGetInteger
+import org.lwjgl.opengl.GL11.*
 import org.lwjgl.opengl.GL13.GL_TEXTURE0
 import org.lwjgl.opengl.GL13.glActiveTexture
 import org.lwjgl.opengl.GL15.glBindBuffer
 import org.lwjgl.opengl.GL20.GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS
 import org.lwjgl.opengl.GL20.glUseProgram
 import org.lwjgl.opengl.GL30.glBindVertexArray
-import java.util.EnumMap
+import java.util.*
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 

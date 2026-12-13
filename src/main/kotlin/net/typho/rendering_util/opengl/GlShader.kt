@@ -4,15 +4,7 @@ import net.typho.rendering_util.api.GpuDebugInfo
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuVertexFormat
 import net.typho.rendering_util.util.Color
-import org.joml.Matrix2fc
-import org.joml.Matrix3fc
-import org.joml.Matrix4fc
-import org.joml.Vector2fc
-import org.joml.Vector2ic
-import org.joml.Vector3fc
-import org.joml.Vector3ic
-import org.joml.Vector4fc
-import org.joml.Vector4ic
+import org.joml.*
 import org.lwjgl.opengl.GL20.*
 import org.lwjgl.opengl.GL43.GL_PROGRAM
 import org.lwjgl.opengl.GL43.glObjectLabel

@@ -4,8 +4,8 @@ import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlfwHintBuilder
 import net.typho.rendering_util.vulkan.VkContextBuilder
-import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.*
+import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.MemoryUtil.NULL
 import org.lwjgl.system.jni.JNINativeInterface

@@ -1,7 +1,9 @@
 package net.typho.rendering_util.opengl
 
-import org.lwjgl.opengl.GL15.*
-import org.lwjgl.opengl.GL21.*
+import org.lwjgl.opengl.GL15.GL_ARRAY_BUFFER
+import org.lwjgl.opengl.GL15.GL_ELEMENT_ARRAY_BUFFER
+import org.lwjgl.opengl.GL21.GL_PIXEL_PACK_BUFFER
+import org.lwjgl.opengl.GL21.GL_PIXEL_UNPACK_BUFFER
 import org.lwjgl.opengl.GL46.*
 
 enum class GlBufferTarget(

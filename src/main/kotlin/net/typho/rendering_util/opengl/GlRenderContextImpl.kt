@@ -1,20 +1,6 @@
 package net.typho.rendering_util.opengl
 
-import net.typho.rendering_util.api.GpuBuffer
-import net.typho.rendering_util.api.GpuProgramLinkException
-import net.typho.rendering_util.api.GpuDebugInfo
-import net.typho.rendering_util.api.GpuShader
-import net.typho.rendering_util.api.GpuShaderCompilationException
-import net.typho.rendering_util.api.GpuShaderType
-import net.typho.rendering_util.api.GpuTexture2D
-import net.typho.rendering_util.api.GpuTextureReadFormat
-import net.typho.rendering_util.api.GpuTextureStorageFormat
-import net.typho.rendering_util.api.GpuVertexArray
-import net.typho.rendering_util.api.GpuVertexElement
-import net.typho.rendering_util.api.GpuVertexFormat
-import net.typho.rendering_util.api.RenderPass
-import net.typho.rendering_util.api.RenderPipeline
-import net.typho.rendering_util.api.RenderSetup
+import net.typho.rendering_util.api.*
 import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers

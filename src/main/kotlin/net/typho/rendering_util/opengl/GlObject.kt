@@ -1,7 +1,7 @@
 package net.typho.rendering_util.opengl
 
-import net.typho.rendering_util.api.GpuObject
 import net.typho.rendering_util.api.GpuDebugInfo
+import net.typho.rendering_util.api.GpuObject
 
 inline val GlObject?.glId: Int
     get() = this?.glId ?: 0

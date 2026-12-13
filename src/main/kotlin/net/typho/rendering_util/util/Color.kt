@@ -1,13 +1,6 @@
 package net.typho.rendering_util.util
 
-import org.joml.Vector3f
-import org.joml.Vector3fc
-import org.joml.Vector3i
-import org.joml.Vector3ic
-import org.joml.Vector4f
-import org.joml.Vector4fc
-import org.joml.Vector4i
-import org.joml.Vector4ic
+import org.joml.*
 
 abstract class Color {
     companion object {

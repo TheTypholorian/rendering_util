@@ -1,11 +1,6 @@
 package net.typho.rendering_util.opengl
 
-import net.typho.rendering_util.api.GpuDataType
-import net.typho.rendering_util.api.GpuPrimitiveType
-import net.typho.rendering_util.api.GpuTexture
-import net.typho.rendering_util.api.GpuVertexArray
-import net.typho.rendering_util.api.RenderPass
-import net.typho.rendering_util.api.RenderPipeline
+import net.typho.rendering_util.api.*
 import org.lwjgl.opengl.GL11.glDrawElements
 
 open class GlRenderPass(
