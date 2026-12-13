@@ -76,7 +76,7 @@ fun main() {
                 uniform ivec2 u_ScreenSize;
 
                 void main() {
-                    gl_Position = vec4((a_Position / vec2(u_ScreenSize)) * 2 + vec2(-1.0, 1.0), 0.0, 1.0);
+                    gl_Position = vec4(a_Position / vec2(u_ScreenSize) * 2 + vec2(-1, 1), 0.0, 1.0);
                     v_TexCoord = a_TexCoord;
                     v_Color = a_Color;
                 }
@@ -102,7 +102,7 @@ fun main() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 
     val textPipeline = context.createPipeline(RenderSetup(textShader))
-    val fontAtlas = FontAtlas(context, Path("Comic Sans MS.ttf"), 512, 0 until 128, 96f)
+    val fontAtlas = FontAtlas(context, Path("JetBrainsMono-Regular.ttf"), 512, 0 until 128, 22f)
     val text = "Hello World!\nTrying multiple lines\n\tWhat about tabs?\nX\tTesting tab alignment\nMin char is ! and max char is ~"
     val textDraw = fontAtlas.createTextBuffer(text, 0, 0, 0, 255)
 
