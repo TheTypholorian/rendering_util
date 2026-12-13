@@ -2,12 +2,10 @@ package net.typho.rendering_util.api
 
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
+import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
 import net.typho.rendering_util.util.wrapDirectBuffer
-import org.joml.Vector4f
-import org.joml.Vector4fc
 import org.lwjgl.stb.STBImage.*
-import java.awt.Color
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -15,12 +13,12 @@ import java.nio.file.Path
 import kotlin.io.path.readBytes
 
 interface RenderContext : AutoCloseable {
-    val resourceCounts: GpuResourceCounts
+    val debugInfo: GpuDebugInfo
     val quadIndexBuffer: QuadIndexBuffer
 
     override fun close() {
         quadIndexBuffer.close()
-        resourceCounts.ensureEmpty("Not all gpu resources in context $this were freed before closing")
+        debugInfo.ensureEmpty("Not all gpu resources in context $this were freed before closing")
     }
 
     fun swapBuffers()
@@ -76,15 +74,11 @@ interface RenderContext : AutoCloseable {
 
     fun createPass(pipeline: RenderPipeline): RenderPass
 
-    fun clearColor(argb: Int) = clearColor(Color(argb, true))
-
-    fun clearColor(color: Color) = clearColor(Vector4f(color.red / 255f, color.green / 255f, color.blue / 255f, color.alpha / 255f))
-
-    fun clearColor(color: Vector4fc) = clear(color, null, null)
+    fun clearColor(color: Color) = clear(color, null, null)
 
     fun clearDepth(depth: Double) = clear(null, depth, null)
 
     fun clearStencil(stencil: Int) = clear(null, null, stencil)
 
-    fun clear(color: Vector4fc?, depth: Double?, stencil: Int?)
+    fun clear(color: Color?, depth: Double?, stencil: Int?)
 }

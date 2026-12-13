@@ -15,3 +15,34 @@ fun IntArray.wrapDirectBuffer() = ByteBuffer.allocateDirect(size * Int.SIZE_BYTE
 fun LongArray.wrapDirectBuffer() = ByteBuffer.allocateDirect(size * Long.SIZE_BYTES).asLongBuffer().put(0, this)
 
 fun ShortArray.wrapDirectBuffer() = ByteBuffer.allocateDirect(size * Short.SIZE_BYTES).asShortBuffer().put(0, this)
+
+fun ByteBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun ByteBuffer.skipChar(amount: Int = 1) = position(position() + amount * Char.SIZE_BYTES)
+
+fun ByteBuffer.skipDouble(amount: Int = 1) = position(position() + amount * Double.SIZE_BYTES)
+
+fun ByteBuffer.skipFloat(amount: Int = 1) = position(position() + amount * Float.SIZE_BYTES)
+
+fun ByteBuffer.skipInt(amount: Int = 1) = position(position() + amount * Int.SIZE_BYTES)
+
+fun ByteBuffer.skipLong(amount: Int = 1) = position(position() + amount * Long.SIZE_BYTES)
+
+fun ByteBuffer.skipShort(amount: Int = 1) = position(position() + amount * Short.SIZE_BYTES)
+
+fun CharBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun DoubleBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun FloatBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun IntBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun LongBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun ShortBuffer.skip(amount: Int = 1) = position(position() + amount)
+
+fun ByteBuffer.putPackedInt(value: Int): ByteBuffer {
+    val old = order()
+    return order(ByteOrder.BIG_ENDIAN).putInt(value).order(old)
+}

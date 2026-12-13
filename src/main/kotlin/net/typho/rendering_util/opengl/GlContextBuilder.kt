@@ -9,6 +9,9 @@ open class GlContextBuilder : GlfwHintBuilder<GlContextBuilder>() {
         version(3, 3)
     }
 
+    var debug = false
+        protected set
+
     public override fun applyHints() = super.applyHints()
 
     open fun embeddedSystems(value: Boolean) = hint(GLFW_CLIENT_API, if (value) GLFW_OPENGL_ES_API else GLFW_OPENGL_API)
@@ -23,7 +26,7 @@ open class GlContextBuilder : GlfwHintBuilder<GlContextBuilder>() {
 
     open fun forwardCompat(value: Boolean) = hint(GLFW_OPENGL_FORWARD_COMPAT, value)
 
-    open fun debug(value: Boolean) = hint(GLFW_CONTEXT_DEBUG, value)
+    open fun debug(value: Boolean) = hint(GLFW_CONTEXT_DEBUG, value).also { debug = value }
 
     open fun profile(value: Int) = hint(GLFW_OPENGL_PROFILE, value)
 

@@ -1,14 +1,11 @@
 package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuBuffer
-import net.typho.rendering_util.api.GpuDataType
-import net.typho.rendering_util.api.GpuPrimitiveType
 import net.typho.rendering_util.api.GpuProgramLinkException
-import net.typho.rendering_util.api.GpuResourceCounts
+import net.typho.rendering_util.api.GpuDebugInfo
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderCompilationException
 import net.typho.rendering_util.api.GpuShaderType
-import net.typho.rendering_util.api.GpuTexture
 import net.typho.rendering_util.api.GpuTexture2D
 import net.typho.rendering_util.api.GpuTextureReadFormat
 import net.typho.rendering_util.api.GpuTextureStorageFormat
@@ -18,8 +15,8 @@ import net.typho.rendering_util.api.GpuVertexFormat
 import net.typho.rendering_util.api.RenderPass
 import net.typho.rendering_util.api.RenderPipeline
 import net.typho.rendering_util.api.RenderSetup
+import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
-import org.joml.Vector4fc
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers
 import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData
@@ -34,9 +31,10 @@ import java.nio.ByteBuffer
 open class GlRenderContextImpl(
     @JvmField
     protected val window: Long,
+    debug: Boolean,
     capabilities: GLCapabilities
 ) : GlRenderContext(capabilities) {
-    override val resourceCounts = GpuResourceCounts()
+    override val debugInfo = GpuDebugInfo(debug && capabilities.GL_EXT_debug_label)
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
     override val stateManager = GlStateManager.Impl()
 
@@ -53,8 +51,8 @@ open class GlRenderContextImpl(
         target: GlBufferTarget,
         usage: GlBufferUsage // TODO
     ): GpuBuffer {
-        resourceCounts.buffers++
-        val buffer = GlBuffer(glGenBuffers(), resourceCounts, length, false)
+        debugInfo.buffers++
+        val buffer = GlBuffer(glGenBuffers(), debugInfo, length, false)
         stateManager[target] = buffer
 
         if (capabilities.GL_ARB_buffer_storage) {
@@ -74,8 +72,8 @@ open class GlRenderContextImpl(
     }
 
     override fun createTexture2D(width: Int, height: Int, format: GpuTextureStorageFormat): GpuTexture2D {
-        resourceCounts.texture2Ds++
-        val texture = GlTexture2D(glGenTextures(), resourceCounts, width, height, false)
+        debugInfo.texture2Ds++
+        val texture = GlTexture2D(glGenTextures(), debugInfo, width, height, false)
         stateManager.texture2D = texture
 
         if (capabilities.GL_ARB_texture_storage) {
@@ -105,8 +103,8 @@ open class GlRenderContextImpl(
         vertexBuffer: GpuBuffer,
         indexBuffer: GpuBuffer?
     ): GpuVertexArray {
-        resourceCounts.vertexArrays++
-        val array = GlVertexArray(glGenVertexArrays(), resourceCounts, format, vertexBuffer, indexBuffer, false)
+        debugInfo.vertexArrays++
+        val array = GlVertexArray(glGenVertexArrays(), debugInfo, format, vertexBuffer, indexBuffer, false)
         stateManager.vertexArray = array
         stateManager[GlBufferTarget.ARRAY_BUFFER] = vertexBuffer
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, (indexBuffer as GlBuffer?).glId)
@@ -167,8 +165,8 @@ open class GlRenderContextImpl(
 
         shaders.forEach { (type, id) -> glDeleteShader(id) }
 
-        resourceCounts.shaders++
-        return GlShader(program, resourceCounts, format, false)
+        debugInfo.shaders++
+        return GlShader(program, debugInfo, format, false)
     }
 
     override fun createPipeline(setup: RenderSetup): RenderPipeline {
@@ -179,7 +177,7 @@ open class GlRenderContextImpl(
         return GlRenderPass(this, pipeline)
     }
 
-    override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {
+    override fun clear(color: Color?, depth: Double?, stencil: Int?) {
         var mask = 0
 
         color?.let {

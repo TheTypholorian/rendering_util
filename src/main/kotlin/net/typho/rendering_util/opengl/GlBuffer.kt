@@ -1,20 +1,28 @@
 package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuBuffer
-import net.typho.rendering_util.api.GpuResourceCounts
+import net.typho.rendering_util.api.GpuDebugInfo
 import org.lwjgl.opengl.GL15.glDeleteBuffers
 import org.lwjgl.opengl.GL15.glUnmapBuffer
+import org.lwjgl.opengl.GL43.GL_BUFFER
+import org.lwjgl.opengl.GL43.glObjectLabel
 import java.nio.ByteBuffer
 
 open class GlBuffer(
     glId0: Int,
-    resourceCounts: GpuResourceCounts?,
+    debugInfo: GpuDebugInfo?,
     override val length: Int,
     isExternal: Boolean
-) : GlObject(glId0, resourceCounts, isExternal), GpuBuffer {
+) : GlObject(glId0, debugInfo, isExternal), GpuBuffer {
     override fun close0() {
         glDeleteBuffers(glId)
-        resourceCounts?.buffers--
+        debugInfo?.buffers--
+    }
+
+    override fun debugName(name: () -> String) {
+        if (debugInfo?.applyDebugNames == true) {
+            glObjectLabel(GL_BUFFER, glId, name())
+        }
     }
 
     override fun toString(): String {

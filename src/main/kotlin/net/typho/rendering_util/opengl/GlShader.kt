@@ -1,8 +1,9 @@
 package net.typho.rendering_util.opengl
 
-import net.typho.rendering_util.api.GpuResourceCounts
+import net.typho.rendering_util.api.GpuDebugInfo
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuVertexFormat
+import net.typho.rendering_util.util.Color
 import org.joml.Matrix2fc
 import org.joml.Matrix3fc
 import org.joml.Matrix4fc
@@ -13,7 +14,8 @@ import org.joml.Vector3ic
 import org.joml.Vector4fc
 import org.joml.Vector4ic
 import org.lwjgl.opengl.GL20.*
-import java.awt.Color
+import org.lwjgl.opengl.GL43.GL_PROGRAM
+import org.lwjgl.opengl.GL43.glObjectLabel
 import java.awt.Dimension
 import java.awt.Point
 import java.awt.geom.Dimension2D
@@ -21,10 +23,10 @@ import java.awt.geom.Point2D
 
 open class GlShader(
     glId0: Int,
-    resourceCounts: GpuResourceCounts?,
+    debugInfo: GpuDebugInfo?,
     override val format: GpuVertexFormat,
     isExternal: Boolean
-) : GlObject(glId0, resourceCounts, isExternal), GpuShader {
+) : GlObject(glId0, debugInfo, isExternal), GpuShader {
     @JvmField
     protected val uniforms = mutableMapOf<String, Uniform?>()
     @JvmField
@@ -32,9 +34,15 @@ open class GlShader(
     @JvmField
     protected val textureBindings = mutableMapOf<String, Int>()
 
+    override fun debugName(name: () -> String) {
+        if (debugInfo?.applyDebugNames == true) {
+            glObjectLabel(GL_PROGRAM, glId, name())
+        }
+    }
+
     override fun close0() {
         glDeleteProgram(glId)
-        resourceCounts?.shaders--
+        debugInfo?.shaders--
     }
 
     override fun toString(): String {
@@ -73,7 +81,8 @@ open class GlShader(
                     is Vector4fc -> glUniform4f(location, value.x(), value.y(), value.z(), value.w())
                     is Point2D -> glUniform2f(location, value.x.toFloat(), value.y.toFloat())
                     is Dimension2D -> glUniform2f(location, value.width.toFloat(), value.height.toFloat())
-                    is Color -> glUniform4f(location, value.red / 255f, value.green / 255f, value.blue / 255f, value.alpha / 255f)
+                    is java.awt.Color -> glUniform4f(location, value.red / 255f, value.green / 255f, value.blue / 255f, value.alpha / 255f)
+                    is Color -> glUniform4f(location, value.redF, value.greenF, value.blueF, value.alphaF)
 
                     is Matrix2fc -> glUniformMatrix2fv(location, false, value.get(FloatArray(4)))
                     is Matrix3fc -> glUniformMatrix3fv(location, false, value.get(FloatArray(9)))

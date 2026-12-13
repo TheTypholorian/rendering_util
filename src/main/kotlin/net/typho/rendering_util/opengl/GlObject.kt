@@ -1,7 +1,7 @@
 package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.GpuObject
-import net.typho.rendering_util.api.GpuResourceCounts
+import net.typho.rendering_util.api.GpuDebugInfo
 
 inline val GlObject?.glId: Int
     get() = this?.glId ?: 0
@@ -9,7 +9,7 @@ inline val GlObject?.glId: Int
 abstract class GlObject(
     private val glId0: Int,
     @JvmField
-    protected val resourceCounts: GpuResourceCounts?,
+    protected val debugInfo: GpuDebugInfo?,
     @JvmField
     val isExternal: Boolean
 ) : GpuObject, GlNamed {

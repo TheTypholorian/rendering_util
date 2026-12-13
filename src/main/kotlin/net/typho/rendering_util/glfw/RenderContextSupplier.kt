@@ -51,7 +51,7 @@ interface RenderContextSupplier<C : RenderContext?> {
 
         override fun create(handle: Long): GlRenderContext {
             GLFW.glfwMakeContextCurrent(handle)
-            return GlRenderContextImpl(handle, GL.createCapabilities())
+            return GlRenderContextImpl(handle, config.debug, GL.createCapabilities())
         }
     }
 
@@ -171,7 +171,7 @@ interface RenderContextSupplier<C : RenderContext?> {
                 vkGetDeviceQueue(device, presentFamily, 0, pQueue)
                 val presentQueue = VkQueue(pQueue[0], device)
 
-                return VkRenderContextImpl(instance, pSurface[0])
+                return VkRenderContextImpl(config.debug, instance, pSurface[0])
             }
         }
     }

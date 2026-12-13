@@ -1,9 +1,7 @@
 package net.typho.rendering_util.vulkan
 
 import net.typho.rendering_util.api.GpuBuffer
-import net.typho.rendering_util.api.GpuDataType
-import net.typho.rendering_util.api.GpuPrimitiveType
-import net.typho.rendering_util.api.GpuResourceCounts
+import net.typho.rendering_util.api.GpuDebugInfo
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuShaderType
 import net.typho.rendering_util.api.GpuTexture2D
@@ -16,16 +14,17 @@ import net.typho.rendering_util.api.RenderPipeline
 import net.typho.rendering_util.api.RenderSetup
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
+import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
-import org.joml.Vector4fc
 import org.lwjgl.vulkan.VkInstance
 import java.nio.ByteBuffer
 
 open class VkRenderContextImpl(
+    debug: Boolean,
     instance: VkInstance,
     surface: Long
 ) : VkRenderContext(instance, surface) {
-    override val resourceCounts = GpuResourceCounts()
+    override val debugInfo = GpuDebugInfo(debug)
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
 
     override fun swapBuffers() {
@@ -95,7 +94,7 @@ open class VkRenderContextImpl(
         TODO("Not yet implemented")
     }
 
-    override fun clear(color: Vector4fc?, depth: Double?, stencil: Int?) {
+    override fun clear(color: Color?, depth: Double?, stencil: Int?) {
         TODO("Not yet implemented")
     }
 }

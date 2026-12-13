@@ -9,8 +9,10 @@ class QuadIndexBuffer(
     @JvmField
     val context: RenderContext
 ) : AutoCloseable {
-    private var size = 1024
-    private var buffer = create()
+    var size = 1024
+        private set
+    var buffer = create()
+        private set
 
     private fun create(): GpuBuffer {
         val buffer = context.createBuffer(size * 6 * Int.SIZE_BYTES, GlBufferTarget.ELEMENT_ARRAY_BUFFER, GlBufferUsage.STATIC_DRAW)

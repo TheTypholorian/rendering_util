@@ -1,6 +1,9 @@
 package net.typho.rendering_util.api
 
-class GpuResourceCounts {
+class GpuDebugInfo(
+    @JvmField
+    val applyDebugNames: Boolean
+) {
     @JvmField
     var buffers = 0
     @JvmField

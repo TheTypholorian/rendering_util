@@ -29,6 +29,9 @@ open class VkContextBuilder : GlfwHintBuilder<VkContextBuilder>() {
     @JvmField
     protected val extensions = mutableSetOf<String>()
 
+    var debug = false
+        protected set
+
     var deviceValidator = VkDeviceValidator { device, properties, features, extensions, stack ->
         extensions.map { it.extensionNameString() }.containsAll(this.extensions)
     }
@@ -76,6 +79,11 @@ open class VkContextBuilder : GlfwHintBuilder<VkContextBuilder>() {
         deviceValidator = VkDeviceValidator { device, properties, features, extensions, stack ->
             old.isSuitable(device, properties, features, extensions, stack) && validator.isSuitable(device, properties, features, extensions, stack)
         }
+        return this
+    }
+
+    fun debug(value: Boolean): VkContextBuilder {
+        debug = value
         return this
     }
 

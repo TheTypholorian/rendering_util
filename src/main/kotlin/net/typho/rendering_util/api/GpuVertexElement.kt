@@ -15,6 +15,15 @@ data class GpuVertexElement @JvmOverloads constructor(
     @JvmField
     val interpretation: Interpretation = if (type.integer) Interpretation.INTEGER else Interpretation.REGULAR
 ) {
+    companion object {
+        @JvmField
+        val position = GpuVertexElement("a_Position", GpuDataType.FLOAT, 3)
+        @JvmField
+        val texCoord = GpuVertexElement("a_TexCoord", GpuDataType.FLOAT, 2)
+        @JvmField
+        val color = GpuVertexElement("a_Color", GpuDataType.UNSIGNED_BYTE, 4, interpretation = Interpretation.NORMALIZED)
+    }
+
     enum class Interpretation {
         /**
          * Converts everything to a float. Reading as an integer value in the shader is not allowed.
