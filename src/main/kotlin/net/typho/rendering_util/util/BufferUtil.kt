@@ -46,3 +46,19 @@ fun ByteBuffer.putPackedInt(value: Int): ByteBuffer {
     val old = order()
     return order(ByteOrder.BIG_ENDIAN).putInt(value).order(old)
 }
+
+fun ByteBuffer.putPackedInt(index: Int, value: Int): ByteBuffer {
+    val old = order()
+    return order(ByteOrder.BIG_ENDIAN).putInt(index, value).order(old)
+}
+
+fun ByteBuffer.putColor(color: Color): ByteBuffer {
+    color.putRGBA(this, position())
+    position(position() + 4)
+    return this
+}
+
+fun ByteBuffer.putColor(index: Int, color: Color): ByteBuffer {
+    color.putRGBA(this, index)
+    return this
+}

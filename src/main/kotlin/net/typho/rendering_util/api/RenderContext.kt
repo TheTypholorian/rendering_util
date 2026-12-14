@@ -1,5 +1,6 @@
 package net.typho.rendering_util.api
 
+import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 import net.typho.rendering_util.util.Color
@@ -21,9 +22,14 @@ interface RenderContext : AutoCloseable {
         debugInfo.ensureEmpty("Not all gpu resources in context $this were freed before closing")
     }
 
-    fun swapBuffers()
+    fun swapBuffers(window: GlfwWindow<*>)
 
     fun viewport(x: Int, y: Int, width: Int, height: Int)
+
+    /**
+     * Should only be called once per window, so state can be cached in the ScissorStack instance.
+     */
+    fun createScissor(window: GlfwWindow<*>): ScissorStack
 
     fun createBuffer(length: Int, target: GlBufferTarget, usage: GlBufferUsage): GpuBuffer
 

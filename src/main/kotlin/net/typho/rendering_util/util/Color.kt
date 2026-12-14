@@ -1,6 +1,7 @@
 package net.typho.rendering_util.util
 
 import org.joml.*
+import java.nio.ByteBuffer
 
 abstract class Color {
     companion object {
@@ -90,6 +91,10 @@ abstract class Color {
     open val vecBGRF: Vector3fc
         get() = Vector3f(blueF, greenF, redF)
 
+    open fun putRGBA(buffer: ByteBuffer, index: Int) {
+        buffer.putPackedInt(index, packedRGBA)
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is Color) return false
@@ -119,6 +124,13 @@ abstract class Color {
             get() = color.rgb
         override val packedRGB: Int
             get() = color.rgb and 0xFFFFFF
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, color.red.toByte())
+            buffer.put(index + 1, color.green.toByte())
+            buffer.put(index + 2, color.blue.toByte())
+            buffer.put(index + 3, color.alpha.toByte())
+        }
     }
 
     class PackedRGBA(
@@ -274,7 +286,14 @@ abstract class Color {
         override var green: Int,
         override var blue: Int,
         override var alpha: Int
-    ) : Color()
+    ) : Color() {
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, alpha.toByte())
+        }
+    }
 
     class IntRGB(
         override var red: Int,
@@ -285,6 +304,13 @@ abstract class Color {
             get() = 255
         override val alphaF: Float
             get() = 1f
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, 255.toByte())
+        }
     }
 
     class FloatRGBA(
@@ -292,7 +318,14 @@ abstract class Color {
         override var greenF: Float,
         override var blueF: Float,
         override var alphaF: Float
-    ) : Color()
+    ) : Color() {
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, alpha.toByte())
+        }
+    }
 
     class FloatRGB(
         override var redF: Float,
@@ -303,6 +336,13 @@ abstract class Color {
             get() = 255
         override val alphaF: Float
             get() = 1f
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, 255.toByte())
+        }
     }
 
     class VecIntRGBA(
@@ -316,6 +356,13 @@ abstract class Color {
             get() = vecRGBA.z()
         override val alpha: Int
             get() = vecRGBA.w()
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, alpha.toByte())
+        }
     }
 
     class VecIntRGB(
@@ -331,6 +378,13 @@ abstract class Color {
             get() = 255
         override val alphaF: Float
             get() = 1f
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, 255.toByte())
+        }
     }
 
     class VecFloatRGBA(
@@ -344,6 +398,13 @@ abstract class Color {
             get() = vecRGBAF.z()
         override val alphaF: Float
             get() = vecRGBAF.w()
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, alpha.toByte())
+        }
     }
 
     class VecFloatRGB(
@@ -359,6 +420,13 @@ abstract class Color {
             get() = 255
         override val alphaF: Float
             get() = 1f
+
+        override fun putRGBA(buffer: ByteBuffer, index: Int) {
+            buffer.put(index, red.toByte())
+            buffer.put(index + 1, green.toByte())
+            buffer.put(index + 2, blue.toByte())
+            buffer.put(index + 3, 255.toByte())
+        }
     }
 
     class Cached(

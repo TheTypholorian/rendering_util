@@ -1,6 +1,7 @@
 package net.typho.rendering_util.vulkan
 
 import net.typho.rendering_util.api.*
+import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 import net.typho.rendering_util.util.Color
@@ -16,11 +17,15 @@ open class VkRenderContextImpl(
     override val debugInfo = GpuDebugInfo(debug)
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
 
-    override fun swapBuffers() {
+    override fun swapBuffers(window: GlfwWindow<*>) {
         TODO("Not yet implemented")
     }
 
     override fun viewport(x: Int, y: Int, width: Int, height: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override fun createScissor(window: GlfwWindow<*>): ScissorStack {
         TODO("Not yet implemented")
     }
 

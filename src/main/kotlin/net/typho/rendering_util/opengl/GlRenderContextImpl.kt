@@ -1,6 +1,7 @@
 package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.*
+import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers
@@ -12,11 +13,10 @@ import org.lwjgl.opengl.GL30.*
 import org.lwjgl.opengl.GL42.glTexStorage2D
 import org.lwjgl.opengl.GL44.glBufferStorage
 import org.lwjgl.opengl.GLCapabilities
+import java.awt.SystemColor.window
 import java.nio.ByteBuffer
 
 open class GlRenderContextImpl(
-    @JvmField
-    protected val window: Long,
     debug: Boolean,
     capabilities: GLCapabilities
 ) : GlRenderContext(capabilities) {
@@ -24,13 +24,15 @@ open class GlRenderContextImpl(
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
     override val stateManager = GlStateManager.Impl()
 
-    override fun swapBuffers() {
-        glfwSwapBuffers(window)
+    override fun swapBuffers(window: GlfwWindow<*>) {
+        glfwSwapBuffers(window.handle)
     }
 
     override fun viewport(x: Int, y: Int, width: Int, height: Int) {
         glViewport(x, y, width, height)
     }
+
+    override fun createScissor(window: GlfwWindow<*>) = GlScissorStack(window, this)
 
     override fun createBuffer(
         length: Int,

@@ -16,6 +16,7 @@ import org.lwjgl.vulkan.*
 import org.lwjgl.vulkan.KHRSurface.vkGetPhysicalDeviceSurfaceSupportKHR
 import org.lwjgl.vulkan.VK10.*
 
+// TODO shared contexts
 interface RenderContextSupplier<C : RenderContext?> {
     val share: Long?
         get() = null
@@ -42,7 +43,7 @@ interface RenderContextSupplier<C : RenderContext?> {
 
         override fun create(handle: Long): GlRenderContext {
             GLFW.glfwMakeContextCurrent(handle)
-            return GlRenderContextImpl(handle, config.debug, GL.createCapabilities())
+            return GlRenderContextImpl(config.debug, GL.createCapabilities())
         }
     }
 

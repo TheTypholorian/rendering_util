@@ -7,7 +7,7 @@ import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
 
-class QuadVertexArray(
+class QuadVertexArray private constructor(
     @JvmField
     val format: GpuVertexFormat,
     @JvmField
@@ -15,10 +15,9 @@ class QuadVertexArray(
     @JvmField
     val indexCount: Int,
     @JvmField
-    val indexBuffer: QuadIndexBuffer
+    val indexBuffer: QuadIndexBuffer,
+    private var vertexArray: GpuVertexArray?
 ) : AutoCloseable {
-    private var vertexArray = createVertexArray()
-
     constructor(
         context: RenderContext,
         format: GpuVertexFormat,
@@ -31,10 +30,21 @@ class QuadVertexArray(
         context.quadIndexBuffer
     )
 
+    constructor(
+        format: GpuVertexFormat,
+        vertexBuffer: GpuBuffer,
+        indexCount: Int,
+        indexBuffer: QuadIndexBuffer
+    ) : this(format, vertexBuffer, indexCount, indexBuffer, null)
+
     fun get(): GpuVertexArray {
-        if (vertexArray.indexBuffer != indexBuffer.buffer) {
+        val vertexArray = vertexArray
+
+        if (vertexArray == null) {
+            return createVertexArray().also { this.vertexArray = it }
+        } else if (vertexArray.indexBuffer != indexBuffer.buffer) {
             vertexArray.close()
-            vertexArray = createVertexArray()
+            this.vertexArray = createVertexArray()
         }
 
         return vertexArray
@@ -44,8 +54,17 @@ class QuadVertexArray(
         return indexBuffer.context.createVertexArray(format, vertexBuffer, indexBuffer[indexCount])
     }
 
+    fun reallocate(vertexBytes: Int, indexCount: Int): QuadVertexArray? {
+        if (vertexBuffer.length < vertexBytes) {
+            close()
+            return null
+        }
+
+        return QuadVertexArray(format, vertexBuffer, indexCount, indexBuffer, vertexArray)
+    }
+
     override fun close() {
-        vertexArray.close()
+        vertexArray?.close()
         vertexBuffer.close()
     }
 }

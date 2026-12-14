@@ -26,6 +26,8 @@ open class GlfwWindow<C : RenderContext?>(
         fun <C : RenderContext?> get(handle: Long) = MemoryUtil.memGlobalRefToObject<GlfwWindow<C>>(glfwGetWindowUserPointer(handle))
     }
 
+    @JvmField
+    val scissor = context?.createScissor(this)
     open var shouldClose: Boolean
         get() = glfwWindowShouldClose(handle)
         set(value) = glfwSetWindowShouldClose(handle, value)
@@ -210,6 +212,8 @@ open class GlfwWindow<C : RenderContext?>(
     fun setDropCallback(callback: GLFWDropCallbackI) = glfwSetDropCallback(handle, callback)
 
     fun pollEvents() = glfwPollEvents()
+
+    fun swapBuffers() = context!!.swapBuffers(this)
 
     override fun close() {
         JNINativeInterface.DeleteGlobalRef(globalSelfRef)
