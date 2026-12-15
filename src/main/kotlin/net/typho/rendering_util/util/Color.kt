@@ -32,6 +32,9 @@ abstract class Color {
         val magenta = Cached(FromAWT(java.awt.Color.magenta))
         @JvmField
         val pink = Cached(FromAWT(java.awt.Color.pink))
+
+        @JvmField
+        val empty = Cached(PackedRGBA(0))
     }
 
     open val red: Int
