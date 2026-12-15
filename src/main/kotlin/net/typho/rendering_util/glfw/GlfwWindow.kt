@@ -3,15 +3,15 @@ package net.typho.rendering_util.glfw
 import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlfwHintBuilder
+import net.typho.rendering_util.util.GuiDimension
+import net.typho.rendering_util.util.GuiPoint
 import net.typho.rendering_util.vulkan.VkContextBuilder
 import org.lwjgl.glfw.*
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.MemoryUtil.NULL
 import org.lwjgl.system.jni.JNINativeInterface
-import java.awt.Dimension
 import java.awt.Insets
-import java.awt.Point
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -34,28 +34,28 @@ open class GlfwWindow<C : RenderContext?>(
     open var title: String
         get() = glfwGetWindowTitle(handle) ?: ""
         set(value) = glfwSetWindowTitle(handle, value)
-    open var pos: Point
+    open var pos: GuiPoint
         get() {
             val x = IntArray(1)
             val y = IntArray(1)
             glfwGetWindowPos(handle, x, y)
-            return Point(x[0], y[0])
+            return GuiPoint.Impl(x[0], y[0])
         }
         set(value) = glfwSetWindowPos(handle, value.x, value.y)
-    open var size: Dimension
+    open var size: GuiDimension
         get() {
             val width = IntArray(1)
             val height = IntArray(1)
             glfwGetWindowSize(handle, width, height)
-            return Dimension(width[0], height[0])
+            return GuiDimension.Impl(width[0], height[0])
         }
         set(value) = glfwSetWindowSize(handle, value.width, value.height)
-    open val framebufferSize: Dimension
+    open val framebufferSize: GuiDimension
         get() {
             val width = IntArray(1)
             val height = IntArray(1)
             glfwGetFramebufferSize(handle, width, height)
-            return Dimension(width[0], height[0])
+            return GuiDimension.Impl(width[0], height[0])
         }
     open val frameSize: Insets
         get() {
@@ -236,7 +236,7 @@ open class GlfwWindow<C : RenderContext?>(
 
     open class Builder(
         @JvmField
-        protected var size: Dimension,
+        protected var size: GuiDimension,
         @JvmField
         protected var title: String
     ) : GlfwHintBuilder<Builder>() {
@@ -288,7 +288,7 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun position(x: Int, y: Int) = positionX(x).positionY(y)
 
-        open fun position(pos: Point) = position(pos.x, pos.y)
+        open fun position(pos: GuiPoint) = position(pos.x, pos.y)
 
         open fun redBits(value: Int) = hint(GLFW_RED_BITS, value)
 
@@ -338,12 +338,12 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun waylandAppId(value: String) = hint(GLFW_WAYLAND_APP_ID, value)
 
-        open fun size(size: Dimension): Builder {
+        open fun size(size: GuiDimension): Builder {
             this.size = size
             return this
         }
 
-        open fun size(width: Int, height: Int) = size(Dimension(width, height))
+        open fun size(width: Int, height: Int) = size(GuiDimension.Impl(width, height))
 
         open fun title(title: String): Builder {
             this.title = title

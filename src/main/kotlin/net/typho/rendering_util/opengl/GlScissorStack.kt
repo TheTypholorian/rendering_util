@@ -16,12 +16,12 @@ open class GlScissorStack(
     override fun push(x: Int, y: Int, width: Int, height: Int) {
         super.push(x, y, width, height)
         val current = current()
-        glScissor(current.x, current.y, current.width, current.height)
+        glScissor(current.minX, current.minY, current.width, current.height)
     }
 
     override fun pop() {
         super.pop()
         val current = current()
-        glScissor(current.x, current.y, current.width, current.height)
+        glScissor(current.minX, current.minY, current.width, current.height)
     }
 }
