@@ -6,35 +6,35 @@ import java.nio.ByteBuffer
 abstract class Color {
     companion object {
         @JvmField
-        val white = Cached(FromAWT(java.awt.Color.white))
+        val white: Color = Cached(FromAWT(java.awt.Color.white))
         @JvmField
-        val lightGray = Cached(FromAWT(java.awt.Color.lightGray))
+        val lightGray: Color = Cached(FromAWT(java.awt.Color.lightGray))
         @JvmField
-        val gray = Cached(FromAWT(java.awt.Color.gray))
+        val gray: Color = Cached(FromAWT(java.awt.Color.gray))
         @JvmField
-        val darkGray = Cached(FromAWT(java.awt.Color.darkGray))
+        val darkGray: Color = Cached(FromAWT(java.awt.Color.darkGray))
         @JvmField
-        val black = Cached(FromAWT(java.awt.Color.black))
+        val black: Color = Cached(FromAWT(java.awt.Color.black))
 
         @JvmField
-        val red = Cached(FromAWT(java.awt.Color.red))
+        val red: Color = Cached(FromAWT(java.awt.Color.red))
         @JvmField
-        val orange = Cached(FromAWT(java.awt.Color.orange))
+        val orange: Color = Cached(FromAWT(java.awt.Color.orange))
         @JvmField
-        val yellow = Cached(FromAWT(java.awt.Color.yellow))
+        val yellow: Color = Cached(FromAWT(java.awt.Color.yellow))
         @JvmField
-        val green = Cached(FromAWT(java.awt.Color.green))
+        val green: Color = Cached(FromAWT(java.awt.Color.green))
         @JvmField
-        val cyan = Cached(FromAWT(java.awt.Color.cyan))
+        val cyan: Color = Cached(FromAWT(java.awt.Color.cyan))
         @JvmField
-        val blue = Cached(FromAWT(java.awt.Color.blue))
+        val blue: Color = Cached(FromAWT(java.awt.Color.blue))
         @JvmField
-        val magenta = Cached(FromAWT(java.awt.Color.magenta))
+        val magenta: Color = Cached(FromAWT(java.awt.Color.magenta))
         @JvmField
-        val pink = Cached(FromAWT(java.awt.Color.pink))
+        val pink: Color = Cached(FromAWT(java.awt.Color.pink))
 
         @JvmField
-        val empty = Cached(PackedRGBA(0))
+        val empty: Color = Cached(PackedRGBA(0))
     }
 
     open val red: Int

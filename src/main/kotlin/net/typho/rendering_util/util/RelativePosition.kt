@@ -11,9 +11,9 @@ data class RelativePosition(
     val pos: GuiPoint
         get() = anchor.getPosition(of) + anchor.getPadding(padding)
 
-    fun padding(offset: GuiPoint) = copy(padding = this.padding + offset)
+    infix fun padding(offset: GuiPoint) = copy(padding = this.padding + offset)
 
-    fun padding(offset: Int) = padding(GuiPoint.Impl(offset, offset))
+    infix fun padding(offset: Int) = padding(GuiPoint.Impl(offset, offset))
 
-    infix fun moves(anchor: Anchor) = ElementOffset(anchor, this)
+    infix fun moves(anchor: Anchor) = ElementOffset(anchor, this, GuiPoint.zero)
 }
