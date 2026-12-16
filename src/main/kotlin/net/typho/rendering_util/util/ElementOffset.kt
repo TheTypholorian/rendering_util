@@ -4,13 +4,9 @@ data class ElementOffset(
     @JvmField
     val drag: Anchor,
     @JvmField
-    val to: RelativePosition,
-    @JvmField
-    val offset: GuiPoint
+    val to: RelativePosition
 ) {
-    fun getOffset(origin: Anchor, bounds: GuiRect): GuiPoint {
-        return origin.getPosition(bounds - drag.getPosition(bounds) + to.pos)
+    fun getOffset(origin: Anchor, bounds: GuiSize): GuiPoint {
+        return origin.getPosition(bounds) - drag.getPosition(bounds) + to.pos
     }
-
-    fun offset(offset: GuiPoint) = copy(offset = this.offset + offset)
 }

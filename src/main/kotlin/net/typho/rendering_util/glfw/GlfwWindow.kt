@@ -3,8 +3,8 @@ package net.typho.rendering_util.glfw
 import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlfwHintBuilder
-import net.typho.rendering_util.util.GuiDimension
 import net.typho.rendering_util.util.GuiPoint
+import net.typho.rendering_util.util.GuiSize
 import net.typho.rendering_util.vulkan.VkContextBuilder
 import org.lwjgl.glfw.*
 import org.lwjgl.glfw.GLFW.*
@@ -42,20 +42,20 @@ open class GlfwWindow<C : RenderContext?>(
             return GuiPoint.Impl(x[0], y[0])
         }
         set(value) = glfwSetWindowPos(handle, value.x, value.y)
-    open var size: GuiDimension
+    open var size: GuiSize
         get() {
             val width = IntArray(1)
             val height = IntArray(1)
             glfwGetWindowSize(handle, width, height)
-            return GuiDimension.Impl(width[0], height[0])
+            return GuiSize.Impl(width[0], height[0])
         }
         set(value) = glfwSetWindowSize(handle, value.width, value.height)
-    open val framebufferSize: GuiDimension
+    open val framebufferSize: GuiSize
         get() {
             val width = IntArray(1)
             val height = IntArray(1)
             glfwGetFramebufferSize(handle, width, height)
-            return GuiDimension.Impl(width[0], height[0])
+            return GuiSize.Impl(width[0], height[0])
         }
     open val frameSize: Insets
         get() {
@@ -236,7 +236,7 @@ open class GlfwWindow<C : RenderContext?>(
 
     open class Builder(
         @JvmField
-        protected var size: GuiDimension,
+        protected var size: GuiSize,
         @JvmField
         protected var title: String
     ) : GlfwHintBuilder<Builder>() {
@@ -338,12 +338,12 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun waylandAppId(value: String) = hint(GLFW_WAYLAND_APP_ID, value)
 
-        open fun size(size: GuiDimension): Builder {
+        open fun size(size: GuiSize): Builder {
             this.size = size
             return this
         }
 
-        open fun size(width: Int, height: Int) = size(GuiDimension.Impl(width, height))
+        open fun size(width: Int, height: Int) = size(GuiSize.Impl(width, height))
 
         open fun title(title: String): Builder {
             this.title = title

@@ -42,6 +42,7 @@ abstract class GlObject(
         if (this === other) return true
         if (other !is GlObject) return false
 
+        if (isClosed || other.isClosed) return false
         if (glId0 != other.glId0) return false
 
         return true

@@ -96,13 +96,7 @@ interface GlStateManager {
         @JvmField
         protected val buffers = EnumMap<GlBufferTarget, GpuBuffer?>(GlBufferTarget::class.java)
 
-        override fun get(target: GlBufferTarget): GpuBuffer? {
-            if (target == GlBufferTarget.ELEMENT_ARRAY_BUFFER) {
-                vertexArray?.let { return it.indexBuffer }
-            }
-
-            return buffers[target]
-        }
+        override fun get(target: GlBufferTarget) = buffers[target]
 
         override fun set(target: GlBufferTarget, value: GpuBuffer?) {
             value as GlBuffer?
@@ -111,9 +105,7 @@ interface GlStateManager {
                 throw IllegalArgumentException("Cannot bind an element array buffer while a VAO is bound")
             }
 
-            val current = get(target)
-
-            if (current != value) {
+            if (get(target) != value) {
                 glBindBuffer(target.glId, value.glId)
                 buffers[target] = value
             }

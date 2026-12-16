@@ -11,8 +11,10 @@ import org.lwjgl.opengl.GL15.glGenBuffers
 import org.lwjgl.opengl.GL20.*
 import org.lwjgl.opengl.GL30.*
 import org.lwjgl.opengl.GL42.glTexStorage2D
+import org.lwjgl.opengl.GL43.*
 import org.lwjgl.opengl.GL44.glBufferStorage
 import org.lwjgl.opengl.GLCapabilities
+import org.lwjgl.system.MemoryUtil
 import java.awt.SystemColor.window
 import java.nio.ByteBuffer
 
@@ -23,6 +25,65 @@ open class GlRenderContextImpl(
     override val debugInfo = GpuDebugInfo(debug && capabilities.GL_EXT_debug_label)
     override val quadIndexBuffer by lazy { QuadIndexBuffer(this) }
     override val stateManager = GlStateManager.Impl()
+
+    init {
+        if (debug && capabilities.GL_KHR_debug) {
+            glEnable(GL_DEBUG_OUTPUT)
+            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS)
+            glDebugMessageCallback({ source, type, id, severity, length, message, userParam ->
+                if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) {
+                    return@glDebugMessageCallback
+                }
+
+                val source = when (source) {
+                    GL_DEBUG_SOURCE_API -> "API"
+                    GL_DEBUG_SOURCE_WINDOW_SYSTEM -> "Window System"
+                    GL_DEBUG_SOURCE_SHADER_COMPILER -> "Shader Compiler"
+                    GL_DEBUG_SOURCE_THIRD_PARTY -> "Third Party"
+                    GL_DEBUG_SOURCE_APPLICATION -> "Application"
+                    GL_DEBUG_SOURCE_OTHER -> "Other"
+                    else -> "Unknown ($source)"
+                }
+                val type = when (type) {
+                    GL_DEBUG_TYPE_ERROR -> "Error"
+                    GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR -> "Deprecated"
+                    GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR -> "Undefined Behavior"
+                    GL_DEBUG_TYPE_PORTABILITY -> "Portability"
+                    GL_DEBUG_TYPE_PERFORMANCE -> "Performance"
+                    GL_DEBUG_TYPE_MARKER -> "Marker"
+                    GL_DEBUG_TYPE_PUSH_GROUP -> "Push Debug Group"
+                    GL_DEBUG_TYPE_POP_GROUP -> "Pop Debug Group"
+                    GL_DEBUG_TYPE_OTHER -> "Other"
+                    else -> "Unknown ($type)"
+                }
+                val severity = when (severity) {
+                    GL_DEBUG_SEVERITY_HIGH -> "High"
+                    GL_DEBUG_SEVERITY_MEDIUM -> "Medium"
+                    GL_DEBUG_SEVERITY_LOW -> "Low"
+                    else -> "Unknown ($severity)"
+                }
+                val message = MemoryUtil.memUTF8(message, length)
+
+                System.err.println("[OpenGL Debug] (Source: $source, Type: $type, Severity: $severity): $message")
+
+                val stackTrace = Thread.currentThread().stackTrace
+                var index = -1
+
+                for (i in 2 until stackTrace.size) {
+                    val element = stackTrace[i]
+
+                    if (!element.className.startsWith("org.lwjgl")) {
+                        index = i
+                        break
+                    }
+                }
+
+                val trimmed = if (index == -1) stackTrace else stackTrace.copyOfRange(index, stackTrace.size)
+
+                trimmed.forEach { System.err.println("\tat $it") }
+            }, 0L)
+        }
+    }
 
     override fun swapBuffers(window: GlfwWindow<*>) {
         glfwSwapBuffers(window.handle)
@@ -55,7 +116,7 @@ open class GlRenderContextImpl(
     override fun mapBuffer(target: GlBufferTarget, slice: GpuBuffer.Slice): GpuBuffer.Mapped {
         stateManager[target] = slice.buffer
         val buffer = glMapBufferRange(target.glId, slice.offset.toLong(), slice.length.toLong(), GL_MAP_WRITE_BIT)
-        buffer ?: throw IllegalStateException("Unable to map buffer slice $buffer")
+        buffer ?: throw IllegalStateException("Unable to map buffer slice $slice")
         return GlBuffer.Mapped(target, slice, buffer)
     }
 

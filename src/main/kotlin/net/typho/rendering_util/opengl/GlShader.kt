@@ -4,8 +4,8 @@ import net.typho.rendering_util.api.GpuDebugInfo
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuVertexFormat
 import net.typho.rendering_util.util.Color
-import net.typho.rendering_util.util.GuiDimension
 import net.typho.rendering_util.util.GuiPoint
+import net.typho.rendering_util.util.GuiSize
 import org.joml.*
 import org.lwjgl.opengl.GL20.*
 import org.lwjgl.opengl.GL43.GL_PROGRAM
@@ -63,7 +63,7 @@ open class GlShader(
                     is Vector3ic -> glUniform3i(location, value.x(), value.y(), value.z())
                     is Vector4ic -> glUniform4i(location, value.x(), value.y(), value.z(), value.w())
                     is GuiPoint -> glUniform2i(location, value.x, value.y)
-                    is GuiDimension -> glUniform2i(location, value.width, value.height)
+                    is GuiSize -> glUniform2i(location, value.width, value.height)
 
                     is Float -> glUniform1f(location, value)
                     is Vector2fc -> glUniform2f(location, value.x(), value.y())

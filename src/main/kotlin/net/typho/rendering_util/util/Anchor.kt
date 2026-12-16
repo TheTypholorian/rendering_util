@@ -23,9 +23,9 @@ enum class Anchor(
 
     infix fun of(rect: GuiRect) = RelativePosition(this, rect, GuiPoint.zero)
 
-    infix fun of(size: GuiDimension) = of(GuiRect.Size(size))
+    infix fun of(size: GuiSize) = of(GuiRect.Size(size))
 
     fun getPadding(padding: GuiPoint) = padding.times(x, y)
 
-    fun getPosition(rect: GuiRect) = GuiPoint.Impl((rect.minX + rect.width * xMul).toInt(), (rect.minY + rect.height * yMul).toInt())
+    fun getPosition(size: GuiSize) = GuiPoint.Impl((size.width * xMul).toInt(), (size.height * yMul).toInt())
 }

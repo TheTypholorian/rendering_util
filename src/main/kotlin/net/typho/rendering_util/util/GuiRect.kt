@@ -4,7 +4,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Suppress("ConvertTwoComparisonsToRangeCheck")
-abstract class GuiRect : Collection<GuiPoint> {
+abstract class GuiRect {
     abstract val minX: Int
     abstract val minY: Int
     open val maxX: Int
@@ -15,24 +15,18 @@ abstract class GuiRect : Collection<GuiPoint> {
         get() = maxX - minX
     open val height: Int
         get() = maxY - minY
-    override val size: Int
+    open val area: Int
         get() = width * height
     open val perimeter: Int
         get() = width * 2 + height * 2
     open val pos: GuiPoint
         get() = GuiPoint.Impl(minX, minY)
-    open val dimensions: GuiDimension
-        get() = GuiDimension.Impl(width, height)
+    open val size: GuiSize
+        get() = GuiSize.Impl(width, height)
 
-    override fun contains(element: GuiPoint) = contains(element.x, element.y)
+    fun isEmpty() = width == 0 && height == 0
 
-    override fun containsAll(elements: Collection<GuiPoint>) = elements.all { contains(it) }
-
-    override fun isEmpty() = width == 0 && height == 0
-
-    override fun iterator(): Iterator<GuiPoint> {
-        TODO("Not yet implemented")
-    }
+    operator fun contains(element: GuiPoint) = contains(element.x, element.y)
 
     fun contains(x: Int, y: Int): Boolean {
         return x >= minX && x <= maxX && y >= minY && y <= maxY
@@ -151,7 +145,7 @@ abstract class GuiRect : Collection<GuiPoint> {
     ) : GuiRect() {
         constructor() : this(0, 0, 0, 0)
 
-        constructor(pos: GuiPoint, size: GuiDimension) : this(pos.x, pos.y, size.width, size.height)
+        constructor(pos: GuiPoint, size: GuiSize) : this(pos.x, pos.y, size.width, size.height)
 
         fun set(rect: GuiRect) {
             minX = rect.minX
@@ -176,14 +170,14 @@ abstract class GuiRect : Collection<GuiPoint> {
 
         constructor() : this(0, 0)
 
-        constructor(size: GuiDimension) : this(size.width, size.height)
+        constructor(size: GuiSize) : this(size.width, size.height)
 
         fun set(rect: Size) {
             width = rect.width
             height = rect.height
         }
 
-        fun set(size: GuiDimension) {
+        fun set(size: GuiSize) {
             width = size.width
             height = size.height
         }

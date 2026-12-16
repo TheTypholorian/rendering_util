@@ -35,8 +35,14 @@ open class GlBuffer(
         override val slice: GpuBuffer.Slice,
         override val data: ByteBuffer
     ) : GpuBuffer.Mapped {
+        var isClosed = false
+            protected set
+
         override fun close() {
-            glUnmapBuffer(target.glId)
+            if (!isClosed) {
+                glUnmapBuffer(target.glId)
+                isClosed = true
+            }
         }
     }
 }
