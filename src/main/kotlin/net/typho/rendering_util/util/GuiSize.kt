@@ -10,6 +10,8 @@ abstract class GuiSize {
     open val area: Int
         get() = width * height
 
+    fun toVector2i() = Vector2i(width, height)
+
     operator fun contains(element: GuiPoint) = contains(element.x, element.y)
 
     fun contains(x: Int, y: Int): Boolean {

@@ -74,11 +74,11 @@ interface RenderContext : AutoCloseable {
 
     fun createVertexArray(format: GpuVertexFormat, vertexBuffer: GpuBuffer, indexBuffer: GpuBuffer?): GpuVertexArray
 
-    fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>, name: String?): GpuShader
+    fun <I : ShaderInterface> createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>, `interface`: ShaderInterface.Constructor<I>, name: String?): GpuShader<I>
 
-    fun createPipeline(setup: RenderSetup): RenderPipeline
+    fun <I : ShaderInterface> createPipeline(setup: RenderSetup<I>): RenderPipeline<I>
 
-    fun createPass(pipeline: RenderPipeline): RenderPass
+    fun <I : ShaderInterface> createPass(pipeline: RenderPipeline<I>): RenderPass<I>
 
     fun clearColor(color: Color) = clear(color, null, null)
 

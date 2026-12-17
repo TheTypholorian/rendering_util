@@ -16,30 +16,49 @@ fun LongArray.wrapDirectBuffer() = ByteBuffer.allocateDirect(size * Long.SIZE_BY
 
 fun ShortArray.wrapDirectBuffer() = ByteBuffer.allocateDirect(size * Short.SIZE_BYTES).asShortBuffer().put(0, this)
 
+@JvmOverloads
 fun ByteBuffer.skip(amount: Int = 1) = position(position() + amount)
 
-fun ByteBuffer.skipChar(amount: Int = 1) = position(position() + amount * Char.SIZE_BYTES)
+fun ByteBuffer.skipChar(amount: Int) = position(position() + amount * Char.SIZE_BYTES)
 
-fun ByteBuffer.skipDouble(amount: Int = 1) = position(position() + amount * Double.SIZE_BYTES)
+fun ByteBuffer.skipChar() = position(position() + Char.SIZE_BYTES)
 
-fun ByteBuffer.skipFloat(amount: Int = 1) = position(position() + amount * Float.SIZE_BYTES)
+fun ByteBuffer.skipDouble(amount: Int) = position(position() + amount * Double.SIZE_BYTES)
 
-fun ByteBuffer.skipInt(amount: Int = 1) = position(position() + amount * Int.SIZE_BYTES)
+fun ByteBuffer.skipDouble() = position(position() + Double.SIZE_BYTES)
 
-fun ByteBuffer.skipLong(amount: Int = 1) = position(position() + amount * Long.SIZE_BYTES)
+fun ByteBuffer.skipFloat(amount: Int) = position(position() + amount * Float.SIZE_BYTES)
 
-fun ByteBuffer.skipShort(amount: Int = 1) = position(position() + amount * Short.SIZE_BYTES)
+fun ByteBuffer.skipFloat() = position(position() + Float.SIZE_BYTES)
 
+fun ByteBuffer.skipInt(amount: Int) = position(position() + amount * Int.SIZE_BYTES)
+
+fun ByteBuffer.skipInt() = position(position() + Int.SIZE_BYTES)
+
+fun ByteBuffer.skipLong(amount: Int) = position(position() + amount * Long.SIZE_BYTES)
+
+fun ByteBuffer.skipLong() = position(position() + Long.SIZE_BYTES)
+
+fun ByteBuffer.skipShort(amount: Int) = position(position() + amount * Short.SIZE_BYTES)
+
+fun ByteBuffer.skipShort() = position(position() + Short.SIZE_BYTES)
+
+@JvmOverloads
 fun CharBuffer.skip(amount: Int = 1) = position(position() + amount)
 
+@JvmOverloads
 fun DoubleBuffer.skip(amount: Int = 1) = position(position() + amount)
 
+@JvmOverloads
 fun FloatBuffer.skip(amount: Int = 1) = position(position() + amount)
 
+@JvmOverloads
 fun IntBuffer.skip(amount: Int = 1) = position(position() + amount)
 
+@JvmOverloads
 fun LongBuffer.skip(amount: Int = 1) = position(position() + amount)
 
+@JvmOverloads
 fun ShortBuffer.skip(amount: Int = 1) = position(position() + amount)
 
 fun ByteBuffer.putPackedInt(value: Int): ByteBuffer {

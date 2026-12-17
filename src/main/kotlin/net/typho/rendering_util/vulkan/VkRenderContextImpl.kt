@@ -72,12 +72,13 @@ open class VkRenderContextImpl(
         TODO("Not yet implemented")
     }
 
-    override fun createShader(
+    override fun <I : ShaderInterface> createShader(
         format: GpuVertexFormat,
         fragmentData: List<String>,
         code: Map<GpuShaderType, String>,
+        `interface`: ShaderInterface.Constructor<I>,
         name: String?
-    ): GpuShader {
+    ): GpuShader<I> {
         TODO("Not yet implemented")
     }
 

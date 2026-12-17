@@ -14,6 +14,8 @@ abstract class GuiPoint {
     abstract val x: Int
     abstract val y: Int
 
+    fun toVector2i() = Vector2i(x, y)
+
     operator fun plus(other: GuiPoint) = plus(other.x, other.y)
 
     operator fun plus(v: Int) = plus(v, v)

@@ -181,12 +181,13 @@ open class GlRenderContextImpl(
         return array
     }
 
-    override fun createShader(
+    override fun <I : ShaderInterface> createShader(
         format: GpuVertexFormat,
         fragmentData: List<String>,
         code: Map<GpuShaderType, String>,
+        `interface`: ShaderInterface.Constructor<I>,
         name: String?
-    ): GpuShader {
+    ): GpuShader<I> {
         val shaders = code.mapValues { (type, code) ->
             val id = glCreateShader(type.glId)
             glShaderSource(id, code)
@@ -220,14 +221,14 @@ open class GlRenderContextImpl(
         shaders.forEach { (type, id) -> glDeleteShader(id) }
 
         debugInfo.shaders++
-        return GlShader(program, debugInfo, format, false)
+        return GlShader(program, this, debugInfo, format, `interface`, false)
     }
 
-    override fun createPipeline(setup: RenderSetup): RenderPipeline {
+    override fun <I : ShaderInterface> createPipeline(setup: RenderSetup<I>): RenderPipeline<I> {
         return GlRenderPipeline(setup)
     }
 
-    override fun createPass(pipeline: RenderPipeline): RenderPass {
+    override fun <I : ShaderInterface> createPass(pipeline: RenderPipeline<I>): RenderPass<I> {
         return GlRenderPass(this, pipeline)
     }
 

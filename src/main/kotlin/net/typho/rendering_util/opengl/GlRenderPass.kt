@@ -3,27 +3,15 @@ package net.typho.rendering_util.opengl
 import net.typho.rendering_util.api.*
 import org.lwjgl.opengl.GL11.glDrawElements
 
-open class GlRenderPass(
+open class GlRenderPass<I : ShaderInterface>(
     @JvmField
     val context: GlRenderContext,
-    override val pipeline: RenderPipeline
-) : RenderPass {
+    @JvmField
+    val pipeline: RenderPipeline<I>
+) : RenderPass<I> {
     override lateinit var vertexArray: GpuVertexArray
-
-    override fun setUniform(name: String, value: Any) {
-        val shader = pipeline.setup.shader as GlShader
-        context.stateManager.shader = shader
-        val uniform = shader.getUniform(name) ?: return
-
-        if (value is GpuTexture) {
-            val id = shader.getTextureBindingId(name)
-            uniform.set(id)
-            context.stateManager.activeTextureSlot = id
-            context.stateManager.texture2D = value as GlTexture2D // TODO
-        } else {
-            uniform.set(value)
-        }
-    }
+    override val `interface`: I
+        get() = pipeline.setup.shader.`interface`
 
     override fun drawIndexed(
         type: GpuPrimitiveType,

@@ -1,10 +1,8 @@
 package net.typho.rendering_util.api
 
-interface RenderPass : AutoCloseable {
-    val pipeline: RenderPipeline
+interface RenderPass<I : ShaderInterface> : AutoCloseable {
     var vertexArray: GpuVertexArray
-
-    fun setUniform(name: String, value: Any)
+    val `interface`: I
 
     fun drawIndexed(type: GpuPrimitiveType, count: Int, indexType: GpuDataType)
 }
