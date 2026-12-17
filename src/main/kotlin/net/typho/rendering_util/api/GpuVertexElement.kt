@@ -35,4 +35,8 @@ data class GpuVertexElement @JvmOverloads constructor(
          */
         INTEGER
     }
+
+    override fun toString(): String {
+        return "$name(${interpretation.name.lowercase()} $count*$type, padding=$padding)"
+    }
 }

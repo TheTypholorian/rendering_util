@@ -181,7 +181,12 @@ open class GlRenderContextImpl(
         return array
     }
 
-    override fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader {
+    override fun createShader(
+        format: GpuVertexFormat,
+        fragmentData: List<String>,
+        code: Map<GpuShaderType, String>,
+        name: String?
+    ): GpuShader {
         val shaders = code.mapValues { (type, code) ->
             val id = glCreateShader(type.glId)
             glShaderSource(id, code)
@@ -189,7 +194,7 @@ open class GlRenderContextImpl(
             val status = glGetShaderi(id, GL_COMPILE_STATUS)
 
             if (status != GL_TRUE) {
-                throw GpuShaderCompilationException(type, glGetShaderInfoLog(id))
+                throw GpuShaderCompilationException(type, name, glGetShaderInfoLog(id))
             }
 
             id
@@ -209,7 +214,7 @@ open class GlRenderContextImpl(
         val status = glGetProgrami(program, GL_LINK_STATUS)
 
         if (status != GL_TRUE) {
-            throw GpuProgramLinkException(glGetProgramInfoLog(program))
+            throw GpuProgramLinkException(name, glGetProgramInfoLog(program))
         }
 
         shaders.forEach { (type, id) -> glDeleteShader(id) }

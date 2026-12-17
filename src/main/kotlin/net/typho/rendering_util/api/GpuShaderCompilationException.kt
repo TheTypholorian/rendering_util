@@ -3,7 +3,7 @@ package net.typho.rendering_util.api
 class GpuShaderCompilationException : RuntimeException {
     constructor() : super()
 
-    constructor(type: GpuShaderType, message: String) : this("Error compiling ${type.name.lowercase()} shader:\n${message.trim()}")
+    constructor(type: GpuShaderType, name: String?, message: String) : this("Error compiling ${type.name.lowercase()} shader $name:\n${message.trim()}")
 
     constructor(message: String?) : super(message)
 

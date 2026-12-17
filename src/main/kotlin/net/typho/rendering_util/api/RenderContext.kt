@@ -74,7 +74,7 @@ interface RenderContext : AutoCloseable {
 
     fun createVertexArray(format: GpuVertexFormat, vertexBuffer: GpuBuffer, indexBuffer: GpuBuffer?): GpuVertexArray
 
-    fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>): GpuShader
+    fun createShader(format: GpuVertexFormat, fragmentData: List<String>, code: Map<GpuShaderType, String>, name: String?): GpuShader
 
     fun createPipeline(setup: RenderSetup): RenderPipeline
 

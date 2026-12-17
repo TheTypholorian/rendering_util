@@ -11,4 +11,8 @@ data class GpuVertexFormat(
 
     @JvmName("getBufferSize")
     operator fun times(vertices: Int) = stride * vertices
+
+    override fun toString(): String {
+        return elements.joinToString(separator = " ")
+    }
 }
