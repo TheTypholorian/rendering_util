@@ -314,7 +314,7 @@ open class GlfwWindow<C : RenderContext?>(
 
         open fun stereo(value: Boolean) = hint(GLFW_STEREO, value)
 
-        open fun samplers(value: Int) = hint(GLFW_SAMPLES, value)
+        open fun samples(value: Int) = hint(GLFW_SAMPLES, value)
 
         open fun srgbCapable(value: Boolean) = hint(GLFW_SRGB_CAPABLE, value)
 
