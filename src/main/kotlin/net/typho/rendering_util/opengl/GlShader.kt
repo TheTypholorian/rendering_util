@@ -32,6 +32,7 @@ open class GlShader<I : ShaderInterface>(
     }
 
     override fun close0() {
+        `interface`.close()
         glDeleteProgram(glId)
         debugInfo?.shaders--
     }
@@ -42,8 +43,9 @@ open class GlShader<I : ShaderInterface>(
 
     override fun updateUniforms() {
         uniforms.values.forEach { (buffer, index) ->
+            buffer.update()
             val buffer = buffer.buffer as GlBuffer
-            glBindBufferRange(GL_UNIFORM_BUFFER, index, buffer.glId, 0, buffer.length.toLong())
+            glBindBufferRange(GL_UNIFORM_BUFFER, index, buffer.glId, 0, buffer.length.toLong()) // TODO
         }
     }
 

@@ -6,7 +6,6 @@ import net.typho.rendering_util.opengl.GlRenderContext
 import net.typho.rendering_util.opengl.GlRenderContextImpl
 import net.typho.rendering_util.vulkan.VkContextBuilder
 import net.typho.rendering_util.vulkan.VkRenderContext
-import net.typho.rendering_util.vulkan.VkRenderContextImpl
 import org.lwjgl.glfw.GLFW
 import org.lwjgl.glfw.GLFWVulkan
 import org.lwjgl.glfw.GLFWVulkan.glfwCreateWindowSurface
@@ -163,7 +162,8 @@ interface RenderContextSupplier<C : RenderContext?> {
                 vkGetDeviceQueue(device, presentFamily, 0, pQueue)
                 val presentQueue = VkQueue(pQueue[0], device)
 
-                return VkRenderContextImpl(config.debug, instance, pSurface[0])
+                TODO()
+                //return VkRenderContextImpl(config.debug, instance, pSurface[0])
             }
         }
     }

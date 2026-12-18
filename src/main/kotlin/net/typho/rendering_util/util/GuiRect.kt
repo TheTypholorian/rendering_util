@@ -119,6 +119,10 @@ abstract class GuiRect {
         return result
     }
 
+    override fun toString(): String {
+        return "GuiRect(x=$minX, y=$minY, width=$width, height=$height)"
+    }
+
     class MinMax(
         override var minX: Int,
         override var minY: Int,

@@ -19,6 +19,7 @@ open class GlRenderPass<I : ShaderInterface>(
         indexType: GpuDataType
     ) {
         context.stateManager.shader = pipeline.setup.shader
+        pipeline.setup.shader.updateUniforms()
         context.stateManager.vertexArray = vertexArray
         glDrawElements(type.glId, count, indexType.glId, 0L)
     }

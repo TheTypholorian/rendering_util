@@ -71,7 +71,7 @@ interface GlStateManager {
     }
 
     var vertexArray: GpuVertexArray?
-    var shader: GpuShader?
+    var shader: GpuShader<*>?
     var clearColor: Color?
     var clearDepth: Double?
     var clearStencil: Int?
@@ -84,7 +84,7 @@ interface GlStateManager {
 
     open class Impl : GlStateManager {
         override var vertexArray by delegate<GpuVertexArray> { glBindVertexArray((it as GlVertexArray?).glId) }
-        override var shader by delegate<GpuShader> { glUseProgram((it as GlShader?).glId) }
+        override var shader by delegate<GpuShader<*>> { glUseProgram((it as GlShader?).glId) }
         override var clearColor by delegate<Color> { glClearColor(it?.redF ?: 0f, it?.greenF ?: 0f, it?.blueF ?: 0f, it?.alphaF ?: 0f) }
         override var clearDepth by delegate<Double> { glClearDepth(it ?: 0.0) }
         override var clearStencil by delegate<Int> { glClearStencil(it ?: 0) }

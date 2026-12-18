@@ -18,7 +18,11 @@ interface GpuBuffer : GpuObject {
         val offset: Int,
         @JvmField
         val length: Int
-    )
+    ) {
+        fun slice(offset: Int) = copy(offset = this.offset + offset, length = this.length - offset)
+
+        fun slice(offset: Int, length: Int) = copy(offset = this.offset + offset, length = length)
+    }
 
     interface Mapped : AutoCloseable {
         val slice: Slice

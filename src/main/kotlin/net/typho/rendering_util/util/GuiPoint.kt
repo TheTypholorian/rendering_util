@@ -50,6 +50,10 @@ abstract class GuiPoint {
         return result
     }
 
+    override fun toString(): String {
+        return "GuiPoint(x=$x, y=$y)"
+    }
+
     class Impl(
         override var x: Int,
         override var y: Int

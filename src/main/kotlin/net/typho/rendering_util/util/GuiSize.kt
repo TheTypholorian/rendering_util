@@ -36,6 +36,10 @@ abstract class GuiSize {
         return result
     }
 
+    override fun toString(): String {
+        return "GuiSize(width=$width, height=$height)"
+    }
+
     class Impl(
         override var width: Int,
         override var height: Int

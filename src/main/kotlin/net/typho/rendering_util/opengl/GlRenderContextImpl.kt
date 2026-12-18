@@ -17,6 +17,7 @@ import org.lwjgl.opengl.GLCapabilities
 import org.lwjgl.system.MemoryUtil
 import java.awt.SystemColor.window
 import java.nio.ByteBuffer
+import java.nio.IntBuffer
 
 open class GlRenderContextImpl(
     debug: Boolean,
@@ -30,6 +31,13 @@ open class GlRenderContextImpl(
         if (debug && capabilities.GL_KHR_debug) {
             glEnable(GL_DEBUG_OUTPUT)
             glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS)
+            glDebugMessageControl(
+                GL_DONT_CARE,
+                GL_DONT_CARE,
+                GL_DEBUG_SEVERITY_NOTIFICATION,
+                null as IntBuffer?,
+                false
+            )
             glDebugMessageCallback({ source, type, id, severity, length, message, userParam ->
                 if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) {
                     return@glDebugMessageCallback
@@ -130,6 +138,10 @@ open class GlRenderContextImpl(
         } else {
             glTexImage2D(GL_TEXTURE_2D, 1, format.glId, width, height, 0, 0, 0, 0L)
         }
+
+        // TODO samplers
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
 
         return texture
     }
