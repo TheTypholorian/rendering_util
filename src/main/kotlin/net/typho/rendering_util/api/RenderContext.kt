@@ -80,11 +80,5 @@ interface RenderContext : AutoCloseable {
 
     fun <I : ShaderInterface> createPass(pipeline: RenderPipeline<I>): RenderPass<I>
 
-    fun clearColor(color: Color) = clear(color, null, null)
-
-    fun clearDepth(depth: Double) = clear(null, depth, null)
-
-    fun clearStencil(stencil: Int) = clear(null, null, stencil)
-
-    fun clear(color: Color?, depth: Double?, stencil: Int?)
+    fun clear(color: Color? = null, depth: Double? = null, stencil: Int? = null)
 }
