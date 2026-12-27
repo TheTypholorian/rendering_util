@@ -29,7 +29,7 @@ interface RenderContext : AutoCloseable {
     /**
      * Should only be called once per window, so state can be cached in the ScissorStack instance.
      */
-    fun createScissor(window: GlfwWindow<*>): ScissorStack
+    fun createScissor(window: GlfwWindow<*>): ScissorStackImpl
 
     fun createBuffer(length: Int, target: GlBufferTarget, usage: GlBufferUsage): GpuBuffer
 
