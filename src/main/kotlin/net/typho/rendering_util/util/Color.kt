@@ -102,13 +102,17 @@ abstract class Color {
         if (this === other) return true
         if (other !is Color) return false
 
-        if (packedRGBA != other.packedRGBA) return false
+        if (packedARGB != other.packedARGB) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        return packedRGBA
+        return packedARGB
+    }
+
+    override fun toString(): String {
+        return "#${packedARGB.toHexString()}"
     }
 
     class FromAWT(

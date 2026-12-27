@@ -248,17 +248,17 @@ open class GlRenderContextImpl(
         var mask = 0
 
         color?.let {
-            stateManager.clearColor = it
+            glClearColor(it.redF, it.greenF, it.blueF, it.alphaF)
             mask = mask or GL_COLOR_BUFFER_BIT
         }
 
         depth?.let {
-            stateManager.clearDepth = it
+            glClearDepth(it)
             mask = mask or GL_DEPTH_BUFFER_BIT
         }
 
         stencil?.let {
-            stateManager.clearStencil = it
+            glClearStencil(it)
             mask = mask or GL_STENCIL_BUFFER_BIT
         }
 

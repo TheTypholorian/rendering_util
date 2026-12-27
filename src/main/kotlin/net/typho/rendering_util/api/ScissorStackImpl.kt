@@ -10,6 +10,9 @@ open class ScissorStackImpl(
     @JvmField
     protected val stack = mutableListOf<GuiRect>()
 
+    override val size: Int
+        get() = stack.size
+
     override fun push(rect: GuiRect) {
         val parent = current()
         stack.add(parent.intersection(rect + parent.pos))
@@ -18,8 +21,6 @@ open class ScissorStackImpl(
     override fun pop() {
         stack.removeLast()
     }
-
-    override fun isEmpty() = stack.isEmpty()
 
     override fun current() = stack.lastOrNull() ?: GuiRect.Size(window.framebufferSize)
 }

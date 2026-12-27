@@ -52,6 +52,10 @@ abstract class GuiRect {
 
     fun minus(x: Int, y: Int) = PosSize(minX - x, minY - y, width, height)
 
+    fun shrink(v: Int) = shrink(v, v)
+
+    fun shrink(x: Int, y: Int) = MinMax(minX + x, minY + y, maxX - x, maxY - y)
+
     fun intersection(rect: GuiRect) = intersection(rect.minX, rect.minY, rect.maxX, rect.maxY)
 
     fun intersection(minX: Int, minY: Int, maxX: Int, maxY: Int): GuiRect {
@@ -133,6 +137,8 @@ abstract class GuiRect {
 
         constructor(min: GuiPoint, max: GuiPoint) : this(min.x, min.y, max.x, max.y)
 
+        constructor(other: GuiRect) : this(other.minX, other.minY, other.maxX, other.maxY)
+
         fun set(rect: GuiRect) {
             minX = rect.minX
             minY = rect.minY
@@ -150,6 +156,8 @@ abstract class GuiRect {
         constructor() : this(0, 0, 0, 0)
 
         constructor(pos: GuiPoint, size: GuiSize) : this(pos.x, pos.y, size.width, size.height)
+
+        constructor(other: GuiRect) : this(other.minX, other.minY, other.width, other.height)
 
         fun set(rect: GuiRect) {
             minX = rect.minX

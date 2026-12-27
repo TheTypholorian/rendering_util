@@ -92,6 +92,21 @@ open class GlfwWindow<C : RenderContext?>(
     open var maximized: Boolean
         get() = getBoolAttrib(GLFW_MAXIMIZED)
         set(value) = if (value) maximize() else restore()
+    open var cursorPos: GuiPoint
+        get() {
+            val x = DoubleArray(1)
+            val y = DoubleArray(1)
+            glfwGetCursorPos(handle, x, y)
+            return GuiPoint.Impl(x[0].toInt(), y[0].toInt())
+        }
+        set(value) = glfwSetCursorPos(handle, value.x.toDouble(), value.y.toDouble())
+    open var cursorType: Long = GlfwCursors.default
+        set(value) {
+            if (field != value) {
+                field = value
+                glfwSetCursor(handle, value)
+            }
+        }
     open val transparentFramebuffer by boolAttribDelegate(GLFW_TRANSPARENT_FRAMEBUFFER)
     open val hovered by boolAttribDelegate(GLFW_HOVERED)
     open var focusOnShow by boolAttribDelegate(GLFW_FOCUS_ON_SHOW)

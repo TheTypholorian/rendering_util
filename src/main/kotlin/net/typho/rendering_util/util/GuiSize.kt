@@ -18,6 +18,12 @@ abstract class GuiSize {
         return x >= 0 && x <= width && y >= 0 && y <= height
     }
 
+    operator fun plus(point: GuiPoint) = GuiRect.PosSize(point, this)
+
+    operator fun minus(point: GuiPoint) = GuiRect.PosSize(-point, this)
+
+    fun atZero() = GuiRect.Size(this)
+
     fun isEmpty() = width == 0 && height == 0
 
     override fun equals(other: Any?): Boolean {

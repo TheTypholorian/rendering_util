@@ -17,12 +17,12 @@ open class GlScissorStack(
     override fun push(rect: GuiRect) {
         super.push(rect)
         val current = current()
-        glScissor(current.minX, current.minY, current.width, window.framebufferSize.height - current.height)
+        glScissor(current.minX, window.framebufferSize.height - current.maxY, current.width, current.height)
     }
 
     override fun pop() {
         super.pop()
         val current = current()
-        glScissor(current.minX, current.minY, current.width, window.framebufferSize.height - current.height)
+        glScissor(current.minX, window.framebufferSize.height - current.maxY, current.width, current.height)
     }
 }

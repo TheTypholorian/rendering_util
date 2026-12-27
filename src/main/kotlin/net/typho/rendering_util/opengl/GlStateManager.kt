@@ -4,7 +4,6 @@ import net.typho.rendering_util.api.GpuBuffer
 import net.typho.rendering_util.api.GpuShader
 import net.typho.rendering_util.api.GpuTexture2D
 import net.typho.rendering_util.api.GpuVertexArray
-import net.typho.rendering_util.util.Color
 import org.lwjgl.opengl.GL11.*
 import org.lwjgl.opengl.GL13.GL_TEXTURE0
 import org.lwjgl.opengl.GL13.glActiveTexture
@@ -72,9 +71,6 @@ interface GlStateManager {
 
     var vertexArray: GpuVertexArray?
     var shader: GpuShader<*>?
-    var clearColor: Color?
-    var clearDepth: Double?
-    var clearStencil: Int?
     var activeTextureSlot: Int
     var texture2D: GpuTexture2D?
 
@@ -85,9 +81,6 @@ interface GlStateManager {
     open class Impl : GlStateManager {
         override var vertexArray by delegate<GpuVertexArray> { glBindVertexArray((it as GlVertexArray?).glId) }
         override var shader by delegate<GpuShader<*>> { glUseProgram((it as GlShader?).glId) }
-        override var clearColor by delegate<Color> { glClearColor(it?.redF ?: 0f, it?.greenF ?: 0f, it?.blueF ?: 0f, it?.alphaF ?: 0f) }
-        override var clearDepth by delegate<Double> { glClearDepth(it ?: 0.0) }
-        override var clearStencil by delegate<Int> { glClearStencil(it ?: 0) }
         override var activeTextureSlot by delegate(0) { glActiveTexture(GL_TEXTURE0 + it) }
         @JvmField
         val maxTextureUnits = glGetInteger(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS)

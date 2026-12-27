@@ -1,9 +1,10 @@
 package net.typho.rendering_util.glfw
 
 import org.lwjgl.glfw.GLFW.glfwInit
+import org.lwjgl.glfw.GLFW.glfwTerminate
 import org.lwjgl.glfw.GLFWErrorCallback
 
-object GlfwInit {
+object GlfwInit : AutoCloseable {
     init {
         GLFWErrorCallback.createPrint(System.err).set()
 
@@ -13,5 +14,10 @@ object GlfwInit {
     }
 
     fun ensureInitialized() {
+    }
+
+    override fun close() {
+        GlfwCursors.close()
+        glfwTerminate()
     }
 }

@@ -34,6 +34,8 @@ abstract class GuiPoint {
 
     fun times(x: Int, y: Int) = Impl(this.x * x, this.y * y)
 
+    operator fun unaryMinus() = Impl(-x, -y)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is GuiPoint) return false
@@ -59,6 +61,8 @@ abstract class GuiPoint {
         override var y: Int
     ) : GuiPoint() {
         constructor(v: Int) : this(v, v)
+
+        constructor(other: GuiPoint) : this(other.x, other.y)
     }
 
     class Vec(
