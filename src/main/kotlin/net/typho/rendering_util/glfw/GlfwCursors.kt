@@ -6,7 +6,7 @@ object GlfwCursors : AutoCloseable {
     @JvmField
     val default = glfwCreateStandardCursor(GLFW_ARROW_CURSOR)
     @JvmField
-    val iBeam = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR)
+    val textCaret = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR)
     @JvmField
     val crosshair = glfwCreateStandardCursor(GLFW_CROSSHAIR_CURSOR)
     @JvmField
@@ -26,7 +26,7 @@ object GlfwCursors : AutoCloseable {
 
     override fun close() {
         glfwDestroyCursor(default)
-        glfwDestroyCursor(iBeam)
+        glfwDestroyCursor(textCaret)
         glfwDestroyCursor(crosshair)
         glfwDestroyCursor(hand)
         glfwDestroyCursor(hResize)

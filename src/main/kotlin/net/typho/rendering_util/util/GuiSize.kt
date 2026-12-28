@@ -20,7 +20,11 @@ abstract class GuiSize {
 
     operator fun plus(point: GuiPoint) = GuiRect.PosSize(point, this)
 
+    fun plus(x: Int, y: Int) = GuiRect.PosSize(x, y, width, height)
+
     operator fun minus(point: GuiPoint) = GuiRect.PosSize(-point, this)
+
+    fun minus(x: Int, y: Int) = GuiRect.PosSize(-x, -y, width, height)
 
     fun atZero() = GuiRect.Size(this)
 
