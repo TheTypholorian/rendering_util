@@ -1,7 +1,7 @@
 package net.typho.rendering_util.api
 
-import net.typho.rendering_util.util.skip
-import net.typho.rendering_util.util.skipFloat
+import net.typho.standard_util.buffer.skip
+import net.typho.standard_util.buffer.skipFloat
 import org.joml.*
 import java.nio.ByteBuffer
 

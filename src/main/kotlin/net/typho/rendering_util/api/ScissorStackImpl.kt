@@ -1,7 +1,7 @@
 package net.typho.rendering_util.api
 
 import net.typho.rendering_util.glfw.GlfwWindow
-import net.typho.rendering_util.util.GuiRect
+import net.typho.standard_util.gui.GuiRect
 
 open class ScissorStackImpl(
     @JvmField

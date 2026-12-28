@@ -2,7 +2,7 @@ package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.ScissorStackImpl
 import net.typho.rendering_util.glfw.GlfwWindow
-import net.typho.rendering_util.util.GuiRect
+import net.typho.standard_util.gui.GuiRect
 import org.lwjgl.opengl.GL11.*
 
 open class GlScissorStack(

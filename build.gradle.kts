@@ -7,6 +7,7 @@ version = "1.0.0"
 
 repositories {
     mavenCentral()
+    maven("https://typho.net/maven")
 }
 
 dependencies {
@@ -34,6 +35,8 @@ dependencies {
 
     // used by lwjgl-glfw
     api("org.jspecify:jspecify:1.0.1")
+
+    api("net.typho:standard_util:1.0.2")
 }
 
 kotlin {

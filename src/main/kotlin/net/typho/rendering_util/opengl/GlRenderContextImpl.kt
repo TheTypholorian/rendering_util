@@ -2,8 +2,8 @@ package net.typho.rendering_util.opengl
 
 import net.typho.rendering_util.api.*
 import net.typho.rendering_util.glfw.GlfwWindow
-import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
+import net.typho.standard_util.gui.Color
 import org.lwjgl.glfw.GLFW.glfwSwapBuffers
 import org.lwjgl.opengl.GL11.GL_TRUE
 import org.lwjgl.opengl.GL15.glBufferData

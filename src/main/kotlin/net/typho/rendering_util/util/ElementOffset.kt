@@ -1,5 +1,8 @@
 package net.typho.rendering_util.util
 
+import net.typho.standard_util.gui.GuiPoint
+import net.typho.standard_util.gui.GuiSize
+
 data class ElementOffset(
     @JvmField
     val drag: Anchor,

@@ -3,9 +3,9 @@ package net.typho.rendering_util.glfw
 import net.typho.rendering_util.api.RenderContext
 import net.typho.rendering_util.opengl.GlContextBuilder
 import net.typho.rendering_util.opengl.GlfwHintBuilder
-import net.typho.rendering_util.util.GuiPoint
-import net.typho.rendering_util.util.GuiSize
 import net.typho.rendering_util.vulkan.VkContextBuilder
+import net.typho.standard_util.gui.GuiPoint
+import net.typho.standard_util.gui.GuiSize
 import org.lwjgl.glfw.*
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.system.MemoryUtil

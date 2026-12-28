@@ -1,5 +1,9 @@
 package net.typho.rendering_util.util
 
+import net.typho.standard_util.gui.GuiPoint
+import net.typho.standard_util.gui.GuiRect
+import net.typho.standard_util.gui.GuiSize
+
 enum class Anchor(
     @JvmField
     val x: Int,

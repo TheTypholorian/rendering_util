@@ -3,9 +3,9 @@ package net.typho.rendering_util.api
 import net.typho.rendering_util.glfw.GlfwWindow
 import net.typho.rendering_util.opengl.GlBufferTarget
 import net.typho.rendering_util.opengl.GlBufferUsage
-import net.typho.rendering_util.util.Color
 import net.typho.rendering_util.util.QuadIndexBuffer
-import net.typho.rendering_util.util.wrapDirectBuffer
+import net.typho.standard_util.buffer.wrapDirectBuffer
+import net.typho.standard_util.gui.Color
 import org.lwjgl.stb.STBImage.*
 import java.io.IOException
 import java.nio.ByteBuffer
