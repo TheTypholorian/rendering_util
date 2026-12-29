@@ -36,7 +36,7 @@ dependencies {
     // used by lwjgl-glfw
     api("org.jspecify:jspecify:1.0.1")
 
-    api("net.typho:standard_util:1.0.2")
+    api("net.typho:standard_util:1.2.3")
 }
 
 kotlin {

@@ -39,7 +39,7 @@ open class GlRenderContextImpl(
                 false
             )
             glDebugMessageCallback({ source, type, id, severity, length, message, userParam ->
-                if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) {
+                if (severity == GL_DEBUG_SEVERITY_NOTIFICATION || id == 131218) {
                     return@glDebugMessageCallback
                 }
 
