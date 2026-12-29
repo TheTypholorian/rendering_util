@@ -7,20 +7,30 @@ open class ScissorStackImpl(
     @JvmField
     protected val window: GlfwWindow<*>
 ) : ScissorStack {
+    data class Element(
+        @JvmField
+        val rect: GuiRect,
+        @JvmField
+        val visible: GuiRect
+    )
+
     @JvmField
-    protected val stack = mutableListOf<GuiRect>()
+    protected val stack = mutableListOf<Element>()
 
     override val size: Int
         get() = stack.size
 
     override fun push(rect: GuiRect) {
         val parent = current()
-        stack.add(parent.intersection(rect + parent.pos))
+        val rect = rect + parent.pos
+        stack.add(Element(rect, parent.intersection(rect)))
     }
 
     override fun pop() {
         stack.removeLast()
     }
 
-    override fun current() = stack.lastOrNull() ?: GuiRect.Size(window.framebufferSize)
+    override fun last() = stack.lastOrNull()?.rect
+
+    override fun current() = stack.lastOrNull()?.visible ?: GuiRect.Size(window.framebufferSize)
 }

@@ -9,5 +9,7 @@ interface ScissorStack {
 
     fun pop()
 
+    fun last(): GuiRect?
+
     fun current(): GuiRect
 }
